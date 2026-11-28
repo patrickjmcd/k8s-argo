@@ -35,3 +35,10 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
+          # Newt saves its client config here; the root filesystem is read-only.
+          volumeMounts:
+            - name: config
+              mountPath: /root/.config
+      volumes:
+        - name: config
+          emptyDir: {}
