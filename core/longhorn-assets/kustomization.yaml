@@ -17,6 +17,7 @@ resources:
   - longhorn-node-media-server.yaml
   - longhorn-node-macbook-debian.yaml
   - storageclass-best-effort.yaml
+  - volume-aurral-data-locality.yaml
   - recurring-jobs.yaml
   - settings.yaml
 

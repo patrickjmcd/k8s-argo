@@ -1,0 +1,16 @@
+# Keep a replica of aurral's data volume (media/longhorn-aurral-data) on the
+# node running aurral. Its SQLite database stalled with "database is locked"
+# while all three replicas were remote (Nov 2026). The volume predates the
+# longhorn-best-effort StorageClass, and data locality is a per-volume field,
+# so this sets only that field: Flux applies server-side, owning
+# spec.dataLocality and nothing else Longhorn manages. Never pruned: deleting
+# this object would delete the volume.
+apiVersion: longhorn.io/v1beta2
+kind: Volume
+metadata:
+  name: pvc-91869264-4f93-46fd-bb46-567c5b9324e3
+  namespace: longhorn-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  dataLocality: best-effort
