@@ -134,7 +134,8 @@ spec:
               cpu: 20m
               memory: 256Mi
             limits:
-              memory: 600Mi
+              # 14-day peak 125Mi; 3x rather than 2x since an OOM kill takes out DNS.
+              memory: 384Mi
         # gravity.db lives on the emptyDir (copied in by the initContainer) so
         # FTL reads it from local disk. Gravity updates and list/group edits
         # write there too, so save it back to the PVC whenever it changes or
