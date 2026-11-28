@@ -9,7 +9,7 @@ metadata:
   name: watchstate
   namespace: media
 spec:
-  image: ghcr.io/arabcoders/watchstate:v1.11.0
+  image: ghcr.io/arabcoders/watchstate:v1.11.1
   port: 80
   containerPort: 8080
   env:
