@@ -59,6 +59,11 @@ spec:
       # No phoning home: version checks and usage stats.
       upgradeChecker: false
       allowCollectingLonghornUsageMetrics: false
+      # Minutes a recurring backup may wait for its backup to *start* (default
+      # 1). On B2 some starts took longer (the backup target was slow to list),
+      # so the b2-backup job timed out, failed, and its retries backed up every
+      # volume again, although each backup took 10-30s once started (Nov 2026).
+      backupExecutionTimeout: 10
     longhornManager:
       tolerations:
         - key: "node-role.kubernetes.io/control-plane"
