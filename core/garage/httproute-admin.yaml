@@ -1,0 +1,21 @@
+# Garage's web admin UI (new in v2.6.0), served by the admin API port at /ui/
+# ("/" redirects there). Internal gateway only (LAN/Tailscale), like Longhorn's
+# UI. The UI and the admin API behind it both need a Garage admin token:
+# ADMIN_TOKEN in the garage 1Password item, or a scoped one from
+# `garage admin-token create`. Upstream warns against plain HTTP for remote
+# admin; this is HTTPS at Traefik. S3 stays on s3.x.pmcd.io (service.yaml).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: garage-admin
+  namespace: garage
+  annotations:
+    glance.pmcd.io/monitor: "true"
+spec:
+  parentRefs:
+    - {name: traefik-gateway, namespace: default}
+  hostnames:
+    - garage.x.pmcd.io
+  rules:
+    - backendRefs:
+        - {name: garage, port: 3903}

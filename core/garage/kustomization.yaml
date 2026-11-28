@@ -9,3 +9,4 @@ resources:
   - configmap.yaml
   - statefulset.yaml
   - service.yaml
+  - httproute-admin.yaml

@@ -96,6 +96,8 @@ spec:
                         url: https://coffee.x.pmcd.io
                       - title: Couchdb
                         url: https://couchdb.x.pmcd.io
+                      - title: Garage
+                        url: https://garage.x.pmcd.io
                       - title: Gitea
                         url: https://git.x.pmcd.io
                       - title: Grafana
