@@ -1,0 +1,15 @@
+# Newt: outbound tunnel to the Pangolin server on a Vultr VPS (Chicago),
+# pangolin.pmcd.dev. Used for public video streaming (Jellyfin), which
+# Cloudflare Tunnel's terms don't allow. Resources and their targets are
+# configured in the Pangolin dashboard, not here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: default
+resources:
+  - deployment.yaml
+  - 1password.secret.yaml
+
+images:
+  - name: newt
+    newName: fosrl/newt
+    newTag: 1.20.1
