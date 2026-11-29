@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/name: ersatztv
 spec:
-  replicas: 0   # TEMP: cutover from Docker; set to 1 once /config is copied
+  replicas: 1
   strategy:
     type: Recreate   # RWO config volume, and a fixed host port
   selector:
