@@ -23,5 +23,10 @@ spec:
   groups:
     - b2-backup
   retain: 14
-  concurrency: 2
+  # One volume at a time (was 2). The job intermittently lost a backup
+  # request ("timeout waiting for the backup ... to start" after ~7.5 min,
+  # no Backup object created), and each failure made it rerun all 44
+  # volumes. Nov 29 2026: both failures were on one node with two backups
+  # in flight. Each backup takes 10-30s, so the run still fits in ~20 min.
+  concurrency: 1
   labels: {}
