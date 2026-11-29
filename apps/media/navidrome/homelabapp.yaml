@@ -6,7 +6,7 @@ metadata:
   name: navidrome
   namespace: media
 spec:
-  image: deluan/navidrome:0.64.2
+  image: deluan/navidrome:0.65.0
   port: 80
   containerPort: 4533
   env:
