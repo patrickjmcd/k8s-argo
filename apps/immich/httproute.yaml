@@ -14,37 +14,13 @@ spec:
       namespace: default
   hostnames:
     # pics.pmcd.dev stays here too: LAN DNS overrides it to 192.168.8.200, so
-    # LAN clients reach this route; everyone else comes in via immich-public.
+    # LAN clients reach this route. Everyone else comes in through Pangolin on
+    # the Oracle edge (Nov 2026; Cloudflare's terms don't allow serving video
+    # through the tunnel): its Newt site targets immich-server:2283 directly,
+    # and pics.pmcd.dev is a DNS-only A record for 163.192.106.34, set by hand
+    # (external-dns only manages public-gateway routes).
     - pics.pmcd.dev
     - immich.x.pmcd.io
-  rules:
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /
-      timeouts:
-        request: 600s
-      backendRefs:
-        - name: immich-server
-          kind: Service
-          namespace: immich
-          port: 2283
----
-# Public via Cloudflare Tunnel (core/traefik-assets/public-gateway.yaml);
-# external-dns creates the DNS record.
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: immich-public
-  namespace: immich
-spec:
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: Gateway
-      name: public-gateway
-      namespace: default
-  hostnames:
-    - pics.pmcd.dev
   rules:
     - matches:
         - path:
