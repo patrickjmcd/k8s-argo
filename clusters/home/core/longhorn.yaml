@@ -59,6 +59,10 @@ spec:
       # No phoning home: version checks and usage stats.
       upgradeChecker: false
       allowCollectingLonghornUsageMetrics: false
+      # Longhorn's default, set explicitly: dropping a key here doesn't reset
+      # the live setting. Raising it to 10 (Nov 2026) didn't affect the
+      # b2-backup "to start" timeouts, which are a separate ~7.5 min limit.
+      backupExecutionTimeout: 1
     longhornManager:
       tolerations:
         - key: "node-role.kubernetes.io/control-plane"
