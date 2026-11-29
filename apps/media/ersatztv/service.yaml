@@ -3,31 +3,18 @@ kind: Service
 metadata:
   name: ersatztv
   namespace: media
-  labels:
-    kubernetes.io/service-name: ersatztv
 spec:
+  # Stays headless: clusterIP is immutable and this Service used to be a
+  # selector-less pointer at the Docker container on 192.168.1.210.
   clusterIP: None
+  # The old selector-less Service had RequireDualStack, which is rejected
+  # once it has a selector on this IPv4-only cluster.
+  ipFamilyPolicy: SingleStack
+  ipFamilies: [IPv4]
+  selector:
+    app.kubernetes.io/name: ersatztv
   ports:
     - name: http
       port: 8409
       protocol: TCP
       targetPort: 8409
-  type: ClusterIP
----
-apiVersion: discovery.k8s.io/v1
-kind: EndpointSlice
-metadata:
-  name: ersatztv
-  namespace: media
-  labels:
-    kubernetes.io/service-name: ersatztv
-addressType: IPv4
-endpoints:
-  - addresses:
-      - 192.168.1.210
-    conditions:
-      ready: true
-ports:
-  - name: http
-    port: 8409
-    protocol: TCP

@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ersatztv
+  namespace: media
+  labels:
+    app.kubernetes.io/name: ersatztv
+spec:
+  replicas: 0   # TEMP: cutover from Docker; set to 1 once /config is copied
+  strategy:
+    type: Recreate   # RWO config volume, and a fixed host port
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ersatztv
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ersatztv
+    spec:
+      # Host network, so ErsatzTV keeps answering on 192.168.1.210:8409 like
+      # the old Docker container: Dispatcharr's M3U/EPG sources and the
+      # tv.pmcd.io tunnel rule point there. (Cilium runs without kube-proxy
+      # replacement, so a hostPort wouldn't be published.)
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      # media-server: Plex's box, next to the media share. Transcoding is
+      # software (x264): the ffmpeg profile was switched off VAAPI at the move,
+      # since /dev/dri would need a privileged pod (no GPU device plugin, on
+      # purpose). A few 1080p streams are light work for the 5800H.
+      nodeSelector:
+        node-type: heavy
+      tolerations:
+        - key: dedicated
+          value: heavy
+          effect: NoSchedule
+      containers:
+        - name: ersatztv
+          image: ersatztv
+          env:
+            - name: TZ
+              value: America/Chicago
+          ports:
+            - name: http
+              containerPort: 8409
+              protocol: TCP
+          startupProbe:
+            httpGet: {path: /api/version, port: http}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /api/version, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /api/version, port: http}
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 500m   # software transcoding while a channel is watched
+              memory: 512Mi
+            limits:
+              # Includes the memory-backed /transcode below.
+              memory: 4Gi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            # Same path as on the host, so library paths in the db still match.
+            - name: media
+              mountPath: /mnt/unas/Media
+              readOnly: true
+            - name: transcode
+              mountPath: /transcode
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: longhorn-ersatztv-config
+        - name: media
+          persistentVolumeClaim:
+            claimName: smb-media-claim
+            readOnly: true
+        - name: transcode
+          emptyDir:
+            medium: Memory
+            sizeLimit: 2Gi

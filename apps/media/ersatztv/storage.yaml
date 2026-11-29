@@ -1,0 +1,22 @@
+# ErsatzTV's /config: SQLite db (channels, schedules, collections, ffmpeg
+# profiles), search index, scripts and templates. Moved here from the Docker
+# Compose stack in ~/ersatztv on media-server (Nov 2026).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: longhorn-ersatztv-config
+  namespace: media
+  labels:
+    recurring-job-group.longhorn.io/b2-backup: enabled
+    # makes Longhorn sync the label above from this PVC to its volume
+    recurring-job.longhorn.io/source: enabled
+  annotations:
+    # Never prune the data volume, even if the app is removed from git.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 5Gi
