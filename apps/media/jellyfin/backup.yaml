@@ -37,7 +37,7 @@ spec:
               effect: NoSchedule
           containers:
             - name: backup
-              image: alpine:3.22
+              image: alpine:3.24
               command: ["sh", "/scripts/backup.sh"]
               env:
                 - name: KEEP
