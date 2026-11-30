@@ -67,6 +67,19 @@ spec:
               value: "8"
             - name: MAX_PLAYERS
               value: "10"
+            # Public through the Oracle edge (Pangolin raw resources have no
+            # auth), so only whitelisted players get in. Bedrock players are
+            # Floodgate UUIDs (00000000-0000-0000-xxxx-...); add someone after
+            # their first attempt from /data/usercache.json, or in-game with
+            # `whitelist add <java name>` / `fwhitelist add <bedrock name>`.
+            # Entries are merged into whitelist.json, never removed from it.
+            - name: ENABLE_WHITELIST
+              value: "TRUE"
+            - name: ENFORCE_WHITELIST
+              value: "TRUE"
+            - name: WHITELIST
+              value: |
+                00000000-0000-0000-0009-000009c0c508
           ports:
             - name: java
               containerPort: 25565
