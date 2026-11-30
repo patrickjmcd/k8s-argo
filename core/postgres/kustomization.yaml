@@ -24,3 +24,7 @@ patches:
         name: ignored
         annotations:
           kustomize.toolkit.fluxcd.io/prune: disabled
+
+# Postgres image (servers and pg_dump/psql Jobs): see components/postgres-image.
+components:
+  - ../../components/postgres-image

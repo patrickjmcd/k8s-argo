@@ -1,0 +1,25 @@
+# The one place the Postgres image is set, for the CNPG servers (via the
+# ClusterImageCatalog in core/cnpg) and every Job that runs pg_dump,
+# pg_restore or psql against them. Manifests say `image: postgres-tools`;
+# each kustomization that includes this component gets this exact image, so
+# backup tools can never drift from the server.
+#
+# Why: the backup and restore Jobs used the floating postgres:18-alpine tag,
+# and each node had cached a different old build. On Nov 30 2026 an 18.3
+# pg_dump against the 18.7 server wrote a sparkyfitness dump that the 18.4
+# restore-test server rejected.
+#
+# Keep the tag next to the digest: with a bare digest Renovate assumes
+# :latest, a legacy PostgreSQL 17.5 build (see core/cnpg). The digest still
+# decides what is pulled. A digest/tag bump here rolls every CNPG cluster
+# (switchover), so Renovate never automerges it (renovate.json). Major
+# upgrades: change this tag and `major:` in core/cnpg together, deliberately.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+images:
+  - name: postgres-tools
+    newName: ghcr.io/cloudnative-pg/postgresql
+    newTag: 18.7-system-trixie
+    digest: sha256:c437b7c6c00aa7e66f5d6de1dd83602391fdebd4ff776ffb1ab7aaba5e7351ad
+configurations:
+  - catalog-image-field.yaml

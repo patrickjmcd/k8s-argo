@@ -12,7 +12,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: psql
-          image: postgres:18-alpine
+          image: postgres-tools  # components/postgres-image
           env:
             - name: PGHOST
               value: timescale-rw

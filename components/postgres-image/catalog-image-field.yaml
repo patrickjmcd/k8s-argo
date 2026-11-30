@@ -1,0 +1,4 @@
+# Lets the images transformer above rewrite ClusterImageCatalog entries too.
+images:
+  - path: spec/images/image
+    kind: ClusterImageCatalog

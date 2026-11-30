@@ -2,3 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - clusterimagecatalog.yaml
+
+# Postgres image (servers and pg_dump/psql Jobs): see components/postgres-image.
+components:
+  - ../../components/postgres-image

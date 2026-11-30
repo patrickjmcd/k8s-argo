@@ -251,6 +251,15 @@ For media and shared files. CSI driver in `csi-smb-provisioner` namespace. PV na
 
 3-node CloudNativePG cluster in `postgres` namespace. Connect via `shared-postgres-rw.postgres.svc.cluster.local`. Databases and roles managed as CNPG `Database`/`Role` CRDs in `core/postgres/`.
 
+**One Postgres image for servers and tools.** `components/postgres-image` sets
+it once (tag + digest); the ClusterImageCatalog (`core/cnpg`, used by
+shared-postgres and immich) and every Job that runs `pg_dump`/`pg_restore`/`psql`
+say `image: postgres-tools` and include that component. Never use a floating
+`postgres:<major>` tag for those Jobs: nodes cache different builds, and an old
+`pg_dump` against a newer server once wrote an unrestorable dump (Nov 2026).
+Jobs run as uid 26 (postgres in the CNPG image) and use `bash` for `pipefail`.
+timescale pins its own image (`core/timescale/cluster.yaml`).
+
 ## Kyverno Policies
 
 Policies are CEL `MutatingPolicy`/`ValidatingPolicy` (`policies.kyverno.io/v1`) since

@@ -11,3 +11,7 @@ configMapGenerator:
   - name: homeassistant-schema
     files:
       - homeassistant-schema.sql
+
+# Postgres image (servers and pg_dump/psql Jobs): see components/postgres-image.
+components:
+  - ../../../components/postgres-image

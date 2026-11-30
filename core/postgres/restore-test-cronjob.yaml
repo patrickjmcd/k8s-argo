@@ -15,9 +15,11 @@ spec:
       template:
         spec:
           securityContext:
-            runAsUser: 70
-            runAsGroup: 70
-            fsGroup: 70
+            # postgres in the CNPG image (70 was Alpine's). initdb needs a
+            # user that exists in /etc/passwd.
+            runAsUser: 26
+            runAsGroup: 26
+            fsGroup: 26
           affinity:
             nodeAffinity:
               preferredDuringSchedulingIgnoredDuringExecution:
@@ -40,7 +42,7 @@ spec:
               tolerationSeconds: 30
           containers:
             - name: restore-test
-              image: postgres:18-alpine
+              image: postgres-tools  # components/postgres-image
               command:
                 - /bin/sh
                 - -c

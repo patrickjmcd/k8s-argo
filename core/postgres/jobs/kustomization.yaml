@@ -14,3 +14,7 @@ resources:
   - n8n-ownership-fix.yaml
   - reedme-ownership-fix.yaml
   - dispatcharr-ownership-fix.yaml
+
+# Postgres image (servers and pg_dump/psql Jobs): see components/postgres-image.
+components:
+  - ../../../components/postgres-image

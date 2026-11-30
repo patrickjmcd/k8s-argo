@@ -9,7 +9,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: fix-ownership
-          image: postgres:18-alpine
+          image: postgres-tools  # components/postgres-image
           env:
             - name: PGPASSWORD
               valueFrom:
@@ -22,7 +22,7 @@ spec:
                   name: shared-postgres-superuser
                   key: username
           command:
-            - /bin/sh
+            - /bin/bash  # pipefail; dash (the CNPG image's sh) may not support it
             - -c
             - |
               set -e
