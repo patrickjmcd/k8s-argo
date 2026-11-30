@@ -108,13 +108,13 @@ spec:
                 secretKeyRef:
                   name: ia-ignition-1pw
                   key: GATEWAY_ADMIN_PASSWORD
-            # Reuses unifi-toolkit's existing Protect-scoped API key (no new
-            # 1Password item) so Perspective gateway scripts can pull camera
-            # snapshots from the UniFi Protect integration API.
+            # Protect-scoped API key (1Password item unifi-toolkit) so
+            # Perspective gateway scripts can pull camera snapshots from the
+            # UniFi Protect integration API.
             - name: UNIFI_PROTECT_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: unifi-toolkit-1pw
+                  name: ia-ignition-unifi-protect
                   key: UNIFI_API_KEY
           ports:
             - containerPort: 8088

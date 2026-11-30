@@ -1,9 +1,0 @@
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: homelable-mcp
-  namespace: flux-system
-spec:
-  path: ./apps/homelable-mcp
-  dependsOn:
-    - name: kro-definitions

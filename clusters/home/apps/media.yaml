@@ -37,7 +37,6 @@ spec:
     - app: subwave
     - app: subwave-tts-heavy
     - app: ollama
-    - app: feishin
     - app: searxng
     - app: aurral
     - app: calibre-web

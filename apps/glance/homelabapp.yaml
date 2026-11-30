@@ -106,12 +106,8 @@ spec:
                         url: https://homebox.x.pmcd.io
                       - title: Homebridge
                         url: https://homebridge.x.pmcd.io
-                      - title: Homelable
-                        url: https://homelable.x.pmcd.io
                       - title: Immich
                         url: https://immich.x.pmcd.io
-                      - title: Kaneo
-                        url: https://kaneo.x.pmcd.io
                       - title: Logs
                         url: https://logs.x.pmcd.io
                       - title: Longhorn
@@ -130,16 +126,10 @@ spec:
                         url: https://reedme.x.pmcd.io
                       - title: Romm
                         url: https://romm.x.pmcd.io
-                      - title: SparkyFitness
-                        url: https://sparkyfitness.x.pmcd.io
                       - title: Spoolman
                         url: https://spoolman.x.pmcd.io
-                      - title: Strava
-                        url: https://strava.x.pmcd.io
                       - title: Stubs
                         url: https://showmeyourstubs.com
-                      - title: Sure
-                        url: https://sure.x.pmcd.io
                       - title: Traefik
                         url: https://traefik.x.pmcd.io
                       - title: Tronbyt
@@ -173,8 +163,6 @@ spec:
                         url: https://lidarr.x.pmcd.io
                       - title: Maintainerr
                         url: https://maintainerr.x.pmcd.io
-                      - title: Music
-                        url: https://music.x.pmcd.io
                       - title: Navidrome
                         url: https://navidrome.x.pmcd.io
                       - title: Prowlarr
@@ -691,18 +679,12 @@ spec:
                             url: https://immich.x.pmcd.io
                           - title: Reedme
                             url: https://reedme.x.pmcd.io
-                          - title: Kaneo
-                            url: https://kaneo.x.pmcd.io
                           - title: Romm
                             url: https://romm.x.pmcd.io
-                          - title: SparkyFitness
-                            url: https://sparkyfitness.x.pmcd.io
                           - title: Spoolman
                             url: https://spoolman.x.pmcd.io
                           - title: openGym
                             url: https://gym.x.pmcd.io
-                          - title: Strava
-                            url: https://strava.x.pmcd.io
 
               - size: full
                 widgets:
@@ -742,8 +724,6 @@ spec:
                             url: https://ntfy.x.pmcd.io
                           - title: Konflate
                             url: https://konflate.x.pmcd.io
-                          - title: Homelable
-                            url: https://homelable.x.pmcd.io
 
                       - title: Media
                         links:
@@ -804,8 +784,6 @@ spec:
                     groups:
                       - title: Network
                         links:
-                          - title: Unifi Toolkit
-                            url: https://unifi-toolkit.x.pmcd.io
                           - title: Homebox Companion
                             url: https://homebox-companion.x.pmcd.io
   extraVolumes:
