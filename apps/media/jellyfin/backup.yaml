@@ -1,0 +1,108 @@
+# Nightly backup of bare-metal Jellyfin on media-server (not in k8s): its
+# config (/etc/jellyfin) and data (/var/lib/jellyfin/data: users, watch
+# history, Live TV, plugin settings) as a tarball on a Longhorn volume that
+# Longhorn backs up to B2. Keeps 7. The metadata/image cache (~7 GB) is left
+# out: Jellyfin re-fetches it.
+#
+# The SQLite DBs are copied (db + -wal + -shm) and then rebuilt with
+# VACUUM INTO on the copy, never opened in place: a root sqlite3 reading a
+# live DB can unlink its WAL (it broke Jellyfin once). integrity_check on the
+# rebuilt copy fails the job if a copy was torn.
+#
+# Restore: stop jellyfin, untar over / (paths are etc/jellyfin and
+# var/lib/jellyfin/data), chown -R jellyfin:jellyfin, start.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: jellyfin-backup
+  namespace: media
+spec:
+  schedule: "17 4 * * *"
+  timeZone: America/Chicago
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          nodeSelector:
+            kubernetes.io/hostname: media-server
+          tolerations:
+            - key: dedicated
+              operator: Equal
+              value: heavy
+              effect: NoSchedule
+          containers:
+            - name: backup
+              image: alpine:3.22
+              command: ["sh", "/scripts/backup.sh"]
+              env:
+                - name: KEEP
+                  value: "7"
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {memory: 1Gi}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - {name: etc, mountPath: /src/etc/jellyfin, readOnly: true}
+                - {name: data, mountPath: /src/var/lib/jellyfin/data, readOnly: true}
+                - {name: backup, mountPath: /backup}
+          volumes:
+            - name: scripts
+              configMap: {name: jellyfin-backup}
+            - name: etc
+              hostPath: {path: /etc/jellyfin, type: Directory}
+            - name: data
+              hostPath: {path: /var/lib/jellyfin/data, type: Directory}
+            - name: backup
+              persistentVolumeClaim: {claimName: longhorn-jellyfin-backup}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jellyfin-backup
+  namespace: media
+data:
+  backup.sh: |
+    set -eu
+    apk add -q --no-cache sqlite tar >/dev/null
+    ts=$(date +%Y%m%d-%H%M)
+    work=/tmp/jf; rm -rf "$work"; mkdir -p "$work/var/lib/jellyfin/data" "$work/etc"
+    cp -a /src/etc/jellyfin "$work/etc/"
+    # Everything in data except the SQLite files, which are rebuilt below.
+    tar -C /src/var/lib/jellyfin/data --exclude='*.db' --exclude='*.db-wal' \
+      --exclude='*.db-shm' --exclude='./backups' -cf - . \
+      | tar -C "$work/var/lib/jellyfin/data" -xf -
+    for db in /src/var/lib/jellyfin/data/*.db; do
+      n=$(basename "$db"); raw="$work/raw"; mkdir -p "$raw"
+      cp "$db" "$raw/$n"
+      for s in -wal -shm; do [ -f "$db$s" ] && cp "$db$s" "$raw/$n$s"; done
+      sqlite3 "$raw/$n" "VACUUM INTO '$work/var/lib/jellyfin/data/$n'"
+      ok=$(sqlite3 "$work/var/lib/jellyfin/data/$n" "PRAGMA integrity_check;")
+      [ "$ok" = ok ] || { echo "integrity_check failed for $n: $ok" >&2; exit 1; }
+      rm -rf "$raw"
+    done
+    tar -C "$work" -czf "/backup/jellyfin-$ts.tar.gz.part" etc var
+    mv "/backup/jellyfin-$ts.tar.gz.part" "/backup/jellyfin-$ts.tar.gz"
+    rm -rf "$work"
+    ls -1t /backup/jellyfin-*.tar.gz | tail -n +$((KEEP + 1)) | xargs -r rm -f
+    ls -lh /backup
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: longhorn-jellyfin-backup
+  namespace: media
+  labels:
+    recurring-job-group.longhorn.io/b2-backup: enabled
+    recurring-job.longhorn.io/source: enabled
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests: {storage: 10Gi}
