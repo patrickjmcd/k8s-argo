@@ -12,10 +12,11 @@ metadata:
   labels:
     app.kubernetes.io/name: minecraft
 spec:
-  # Scaled back up Nov 30 2026 when it went public through the Oracle edge
-  # (Pangolin raw TCP 25565 / UDP 19132). Set to 0 to free ~4 GiB; the world
-  # is kept on longhorn-minecraft-data.
-  replicas: 1
+  # Off between play sessions: AlwaysPreTouch pins the whole ~4 GiB heap even
+  # with nobody online. Set to 1 to play (public through the Oracle edge,
+  # Pangolin raw TCP 25565 / UDP 19132); the world is kept on
+  # longhorn-minecraft-data.
+  replicas: 0
   strategy:
     type: Recreate
   selector:
