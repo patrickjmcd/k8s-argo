@@ -58,7 +58,9 @@ spec:
 
                   mkdir -p "$PGDATA"
                   initdb -D "$PGDATA" -U postgres -A trust --auth-host=trust
-                  pg_ctl -D "$PGDATA" start -w -l /tmp/pg.log || {
+                  # Socket in /tmp: the CNPG image's /var/run/postgresql isn't writable
+                  # by uid 26. Everything below connects over TCP (-h localhost).
+                  pg_ctl -D "$PGDATA" -o "-k /tmp" start -w -l /tmp/pg.log || {
                     echo "pg_ctl start failed:"; tail -20 /tmp/pg.log 2>/dev/null || true; exit 1
                   }
                   echo "Local Postgres ready."
