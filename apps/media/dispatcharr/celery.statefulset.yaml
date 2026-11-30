@@ -114,6 +114,16 @@ spec:
                 name: dispatcharr-1pw
           image: dispatcharr
           imagePullPolicy: IfNotPresent
+          # The image's entrypoint starts `celery beat` in the background and
+          # never restarts it. On 2026-11-25 a Postgres outage killed beat
+          # while the workers lived on: no EPG or M3U refresh ran for 4 days
+          # and every guide went empty. Restart the pod when beat is gone.
+          livenessProbe:
+            exec:
+              command: ["pgrep", "-f", "celery -A dispatcharr beat"]
+            initialDelaySeconds: 300
+            periodSeconds: 60
+            failureThreshold: 3
           resources:
             limits:
               memory: 1536Mi
