@@ -18,8 +18,8 @@ configMapGenerator:
 
 images:
   - name: kometa
-    newName: registry.gitlab.com/linuxserver.io/docker-kometa/kometa
-    newTag: 2.5.3
+    newName: ghcr.io/linuxserver/kometa
+    newTag: 2.5.5
   - name: alpine
     newName: alpine
     newTag: "3.24"

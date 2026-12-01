@@ -129,7 +129,10 @@ settings:
   overlay_artwork_filetype: jpg
   overlay_artwork_quality: 75
 webhooks:                            # Can be individually specified per library as well
-  error: ntfy
+  # Off again (as in Jul 2026): runs with it on have hung at the end and hit
+  # the Job's 30-min deadline (Dec 1). Errors are in the job log; a stuck or
+  # failed run still alerts via KubeJobFailed.
+  error:
   version: ntfy
   run_start:
   run_end:
