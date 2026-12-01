@@ -1,6 +1,6 @@
 # fantasy-web (github.com/patrickjmcd/fantasy-football-copilot, fantasy_web/)
-# -- serves the weekly fantasy football pages (The Morning Line previews and
-# Roster Malpractice recaps) that the repo's Claude skills write. Replaces
+# -- serves the weekly fantasy football pages (The Morning Line previews,
+# Roster Malpractice recaps and The Bubble Watch) that the repo's Claude skills write. Replaces
 # Claude artifacts. Reads are public (noindex); uploads need
 # `Authorization: Bearer $FF_WEB_TOKEN`, sent by the repo's ff-publish CLI.
 # Pages live on the PVC as <league>/<kind>/<season>-w<week>.html.
@@ -12,7 +12,7 @@ metadata:
   name: fantasy-web
   namespace: default
 spec:
-  image: ghcr.io/patrickjmcd/fantasy-football-copilot:4885c2d
+  image: ghcr.io/patrickjmcd/fantasy-football-copilot:e029d57
   imagePullSecrets:
   - ghcr-registry-cred
   port: 80
@@ -46,6 +46,12 @@ spec:
     enabled: false
     publicHostnames:
     - ff.pmcd.dev
+  # Traffic counters (fantasy_web/metrics.py): views per league/report/week,
+  # link unfurls per chat app, bot requests. /metrics 404s through Cloudflare.
+  # Dashboard: core/grafana-assets/dashboards/fantasy-web.json.
+  serviceMonitor:
+    enabled: true
+    interval: 60s
   glance:
     monitor: true
     title: Fantasy Pages

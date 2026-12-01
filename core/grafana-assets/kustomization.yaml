@@ -49,6 +49,9 @@ configMapGenerator:
   - name: grafana-dashboard-sonos           # apps/sonos-exporter
     files:
       - dashboards/sonos.json
+  - name: grafana-dashboard-fantasy-web     # home-built, apps/fantasy-web /metrics (traffic counters)
+    files:
+      - dashboards/fantasy-web.json
   - name: grafana-dashboard-hardware-temps  # home-built, node-exporter hwmon (see prometheus-assets/node-thermal-rules.yaml)
     files:
       - dashboards/hardware-temps.json
