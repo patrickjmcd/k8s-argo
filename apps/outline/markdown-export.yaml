@@ -53,7 +53,7 @@ spec:
   capacity: {storage: 5Gi}
   accessModes: [ReadWriteMany]
   persistentVolumeReclaimPolicy: Retain
-  mountOptions: [dir_mode=0777, file_mode=0777, vers=3.0]
+  mountOptions: [dir_mode=0777, file_mode=0777, vers=3.1.1, hard]
   csi:
     driver: smb.csi.k8s.io
     readOnly: false
