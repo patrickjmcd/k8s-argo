@@ -1,0 +1,35 @@
+# LogQL alert rules, loaded by Loki's ruler (clusters/home/core/loki.yaml,
+# rulerConfig). The sidecar picks up any ConfigMap labelled loki_rule in the
+# loki namespace; the annotation puts it under tenant "fake".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loki-rules-media
+  namespace: loki
+  labels:
+    loki_rule: ""
+  annotations:
+    k8s-sidecar-target-directory: /rules/fake
+data:
+  media.yaml: |
+    groups:
+      - name: media
+        rules:
+          # Nov 29 2026: the UNAS dropped SMB for a moment; pi5-kube2's CIFS
+          # session never recovered and SABnzbd failed ~70 moves over 3 days
+          # with "[Errno 22] Invalid argument" while the share had 17 TB free.
+          - alert: SabnzbdMoveFailures
+            expr: |
+              sum by (node) (count_over_time({namespace="media", container="sabnzbd"} |= "Failed moving" [15m])) > 0
+            for: 0m
+            labels:
+              severity: warning
+            annotations:
+              summary: "SABnzbd can't write to the media share on {{ $labels.node }}"
+              description: >-
+                SABnzbd failed to move finished downloads to //192.168.1.253/Media
+                in the last 15 minutes. If the log shows "[Errno 22] Invalid
+                argument" and the share isn't full, that node's SMB session is
+                stale (usually after a NAS restart): drain and reboot the node
+                (kubectl drain <node> --ignore-daemonsets --delete-emptydir-data,
+                reboot, kubectl uncordon <node>), then retry the jobs in SABnzbd.

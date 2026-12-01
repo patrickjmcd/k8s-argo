@@ -21,6 +21,7 @@ resources:
   - goldilocks.yaml
   - headlamp.yaml
   - loki.yaml
+  - loki-rules.yaml
   - alloy.yaml
   - blackbox-exporter.yaml
   - external-dns.yaml

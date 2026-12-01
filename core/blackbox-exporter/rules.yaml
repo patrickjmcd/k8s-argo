@@ -20,6 +20,23 @@ spec:
               Blackbox probe ({{ $labels.job }}) of {{ $labels.instance }} has
               failed for 5 minutes. Check it with
               probe_http_status_code / probe_failed_due_to_regex, or curl it.
+        # A blip too short for ProbeFailed (5m) can still leave nodes'
+        # CIFS sessions to the UNAS stale (Nov 29 2026: SABnzbd moves failed
+        # for 3 days). Fires once the share is back but dropped in the last
+        # 10 minutes; check SabnzbdMoveFailures (Loki) / app logs.
+        - alert: NasSmbBlip
+          expr: |
+            min_over_time(probe_success{instance="192.168.1.253:445"}[10m]) == 0
+              and probe_success{instance="192.168.1.253:445"} == 1
+          labels:
+            severity: info
+          annotations:
+            summary: "UNAS SMB (192.168.1.253:445) dropped briefly"
+            description: >-
+              The NAS's SMB port failed a probe in the last 10 minutes and is
+              answering again. Nodes' SMB mounts may now return errors
+              ("[Errno 22] Invalid argument") until remounted: if downloads
+              start failing to move, drain and reboot the affected node.
         - alert: ProbeTlsCertExpiringSoon
           expr: probe_ssl_earliest_cert_expiry - time() < 14 * 86400
           for: 1h

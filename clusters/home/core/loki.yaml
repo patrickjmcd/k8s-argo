@@ -75,6 +75,19 @@ spec:
       compactor:
         retention_enabled: true
         delete_request_store: filesystem
+      # Log-based alerts (Dec 2026). Rules are ConfigMaps labelled loki_rule
+      # in the loki namespace (core/loki-rules); the chart's rules sidecar
+      # writes them to /rules/fake (tenant "fake": auth is disabled).
+      rulerConfig:
+        alertmanager_url: http://kube-prometheus-stack-alertmanager.prometheus.svc:9093
+        enable_api: true
+        rule_path: /var/loki/ruler-scratch
+        storage:
+          type: local
+          local:
+            directory: /rules
+        wal:
+          dir: /var/loki/ruler-wal
     singleBinary:
       replicas: 1
       persistence:
