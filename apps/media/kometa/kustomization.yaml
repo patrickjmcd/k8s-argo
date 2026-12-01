@@ -18,8 +18,8 @@ configMapGenerator:
 
 images:
   - name: kometa
-    newName: ghcr.io/linuxserver/kometa
-    newTag: 2.5.5
+    newName: kometateam/kometa
+    newTag: v2.5.5
   - name: alpine
     newName: alpine
     newTag: "3.24"
