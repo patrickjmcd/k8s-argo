@@ -43,6 +43,15 @@ spec:
         value: heavy
         effect: NoSchedule
     nodeAffinity:
+      # Keep off Raspberry Pi 4s: the Postgres/TimescaleDB binaries hit
+      # SIGILL (illegal instruction) on the Pi 4's Cortex-A72.
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: node.kubernetes.io/pi-model
+                operator: NotIn
+                values:
+                  - "4"
       preferredDuringSchedulingIgnoredDuringExecution:
         - weight: 100
           preference:
