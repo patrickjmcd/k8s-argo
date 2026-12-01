@@ -36,7 +36,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^clusters/home/apps/immich\\.yaml$/"],
+      "managerFilePatterns": ["/^clusters/home/apps/immich\\.yaml$/", "/^clusters/home/core/loki\\.yaml$/"],
       "matchStrings": [
         "# renovate: depName=(?<depName>.*?)\\s*\\n\\s*tag: (?<currentValue>.*)"
       ],
@@ -60,6 +60,11 @@
       "description": "youtarr's MariaDB: stay on the 11.8 LTS (supported into 2028). 13.0 is a rolling release with no further bug fixes, and MariaDB can't be downgraded after an upgrade. Move to the next LTS (12.3) deliberately.",
       "matchPackageNames": ["mariadb"],
       "allowedVersions": "<11.9"
+    },
+    {
+      "description": "homebridge/homebridge tags releases by date (2026-11-30). Without a date versioning scheme Renovate never offered an update (stuck on 2026-09-02 in Dec 2026).",
+      "matchPackageNames": ["homebridge/homebridge"],
+      "versioning": "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$"
     },
     {
       "description": "linuxserver/lidarr publishes old 0.8.x builds as tags like 8.1.2135, which sort above the real 3.x releases. Renovate offered one as a 'major' update (Oct 2026); it was Lidarr 0.8, which has no Postgres support and started on an empty SQLite DB.",
