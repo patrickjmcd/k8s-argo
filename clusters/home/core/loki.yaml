@@ -38,6 +38,11 @@ spec:
     # are built for.
     deploymentMode: SingleBinary
     loki:
+      # Chart 7.7.0 declares appVersion 3.6.20 but its values pin
+      # image.tag 3.6.11. Drop this once the chart's default catches up.
+      image:
+        # renovate: depName=grafana/loki
+        tag: 3.6.20
       auth_enabled: false
       analytics:
         reporting_enabled: false
