@@ -146,6 +146,12 @@
       "addLabels": ["needs-review"]
     },
     {
+      "description": "Hold timescale on Postgres <= 18.6 until the timescaledb extension image is >= 2.32.1: older TimescaleDB breaks every background job on 18.7+. Remove this rule after that extension upgrade.",
+      "matchFileNames": ["core/timescale/cluster.yaml"],
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql"],
+      "allowedVersions": "<18.7"
+    },
+    {
       "matchDepNames": [
         "k3s-io/k3s"
       ],
