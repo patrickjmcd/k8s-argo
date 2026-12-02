@@ -42,7 +42,7 @@ spec:
       # image.tag 3.6.11. Drop this once the chart's default catches up.
       image:
         # renovate: depName=grafana/loki
-        tag: 3.6.20
+        tag: 3.7.11
       auth_enabled: false
       analytics:
         reporting_enabled: false
