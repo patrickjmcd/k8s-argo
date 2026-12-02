@@ -42,7 +42,6 @@ resources:
   - media-base.yaml
   - media.yaml
   - renovate.yaml
-  - ia-ignition.yaml
   - pihole.yaml
   - nats.yaml
   - nats-extras.yaml

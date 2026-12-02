@@ -69,7 +69,7 @@ spec:
         resources: [pods]
   variables:
     # initContainers count too -- several apps here are initContainer-based
-    # (ia-ignition, lidarr, notifiarr, sabnzbd) and a throttled init container
+    # (lidarr, notifiarr, sabnzbd) and a throttled init container
     # stalls every startup behind it. Containers with no CPU limit are the
     # desired state, not a finding.
     - name: offenders
