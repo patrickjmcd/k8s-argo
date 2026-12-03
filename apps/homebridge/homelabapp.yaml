@@ -4,7 +4,7 @@ metadata:
   name: homebridge
   namespace: homebridge
 spec:
-  image: homebridge/homebridge:2026-11-30
+  image: homebridge/homebridge:2026-12-03
   port: 8581
   # homebridge-unifi-protect runs an ffmpeg per live HomeKit stream; 512Mi
   # OOM-killed its child bridge as soon as a few cameras were opened, and
