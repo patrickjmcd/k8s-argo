@@ -1,8 +1,9 @@
 # fantasy-web (github.com/patrickjmcd/fantasy-football-copilot, fantasy_web/)
 # -- serves the weekly fantasy football pages (The Morning Line previews,
-# Roster Malpractice recaps and The Bubble Watch) that the repo's Claude skills write. Replaces
-# Claude artifacts. Reads are public (noindex); uploads need
-# `Authorization: Bearer $FF_WEB_TOKEN`, sent by the repo's ff-publish CLI.
+# Roster Malpractice recaps and The Bubble Watch) that the repo's Claude skills
+# write. Reads are public (noindex) but the public home page lists no leagues;
+# uploads need `Authorization: Bearer $FF_WEB_TOKEN` and must come from the LAN,
+# sent by the repo's ff-publish CLI.
 # Pages live on the PVC as <league>/<kind>/<season>-w<week>.html.
 # FF_WEB_TOKEN comes from vaults/Kubernetes/items/fantasy-web (without it the
 # site is read-only). Namespace default for ghcr-registry-cred.
@@ -12,7 +13,7 @@ metadata:
   name: fantasy-web
   namespace: default
 spec:
-  image: ghcr.io/patrickjmcd/fantasy-football-copilot:e029d57
+  image: ghcr.io/patrickjmcd/fantasy-football-copilot:efc4b3c
   imagePullSecrets:
   - ghcr-registry-cred
   port: 80
@@ -42,8 +43,11 @@ spec:
     claimName: longhorn-fantasy-web-data
     mountPath: /data
   route:
-    # Public only (Cloudflare Tunnel), so league-mates can open the links.
-    enabled: false
+    # ff.x.pmcd.io is the LAN host: ff-publish uploads there, because the server
+    # refuses uploads that come through Cloudflare, and its home page lists every
+    # league. ff.pmcd.dev (Cloudflare Tunnel) is what league-mates open.
+    hostnames:
+    - ff.x.pmcd.io
     publicHostnames:
     - ff.pmcd.dev
   # Traffic counters (fantasy_web/metrics.py): views per league/report/week,

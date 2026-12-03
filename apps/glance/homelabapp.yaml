@@ -97,7 +97,7 @@ spec:
                       - title: Couchdb
                         url: https://couchdb.x.pmcd.io
                       - title: Fantasy Pages
-                        url: https://ff.pmcd.dev
+                        url: https://ff.x.pmcd.io
                       - title: Garage
                         url: https://garage.x.pmcd.io
                       - title: Gitea

@@ -65,7 +65,7 @@ spec:
         - https://alertmanager.x.pmcd.io
         - https://coffee.x.pmcd.io
         - https://couchdb.x.pmcd.io
-        - https://ff.pmcd.dev
+        - https://ff.x.pmcd.io
         - https://garage.x.pmcd.io
         - https://git.x.pmcd.io
         - https://grafana.x.pmcd.io
