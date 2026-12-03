@@ -28,25 +28,11 @@ CAPACITY = 20 * 1000**3  # bytes; keep in step with the PVC in storage.yaml
 # passed in by bootstrap-job.yaml as <APP>_ACCESS_KEY_ID / <APP>_SECRET_ACCESS_KEY.
 BUCKETS = [
     {
-        "name": "kaneo",
-        "key_name": "kaneo",
-        "key_id": os.environ["KANEO_ACCESS_KEY_ID"],
-        "key_secret": os.environ["KANEO_SECRET_ACCESS_KEY"],
-        "cors_origins": ["https://kaneo.x.pmcd.io"],
-    },
-    {
         "name": "outline",
         "key_name": "outline",
         "key_id": os.environ["OUTLINE_ACCESS_KEY_ID"],
         "key_secret": os.environ["OUTLINE_SECRET_ACCESS_KEY"],
         "cors_origins": ["https://outline.pmcd.dev"],
-    },
-    {
-        "name": "sure",
-        "key_name": "sure",
-        "key_id": os.environ["SURE_ACCESS_KEY_ID"],
-        "key_secret": os.environ["SURE_SECRET_ACCESS_KEY"],
-        "cors_origins": ["https://sure.x.pmcd.io"],
     },
 ]
 

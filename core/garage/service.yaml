@@ -12,7 +12,7 @@ spec:
     - {name: s3, port: 3900, targetPort: s3}
     - {name: admin, port: 3903, targetPort: admin}
 ---
-# S3 API for clients outside the cluster and for browsers (Kaneo uploads use
+# S3 API for clients outside the cluster and for browsers (apps with browser uploads use
 # presigned URLs, so the browser talks to this endpoint directly). LAN /
 # Tailscale only via *.x.pmcd.io. The admin API stays in-cluster.
 apiVersion: gateway.networking.k8s.io/v1

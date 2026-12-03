@@ -188,28 +188,6 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
-  name: sparkyfitness
-  namespace: postgres
-spec:
-  name: sparkyfitness
-  owner: sparkyfitness
-  cluster:
-    name: shared-postgres
----
-apiVersion: postgresql.cnpg.io/v1
-kind: Database
-metadata:
-  name: kaneo
-  namespace: postgres
-spec:
-  name: kaneo
-  owner: kaneo
-  cluster:
-    name: shared-postgres
----
-apiVersion: postgresql.cnpg.io/v1
-kind: Database
-metadata:
   name: spoolman
   namespace: postgres
 spec:
@@ -259,16 +237,5 @@ metadata:
 spec:
   name: barista
   owner: barista
-  cluster:
-    name: shared-postgres
----
-apiVersion: postgresql.cnpg.io/v1
-kind: Database
-metadata:
-  name: sure
-  namespace: postgres
-spec:
-  name: sure
-  owner: sure
   cluster:
     name: shared-postgres
