@@ -3,7 +3,8 @@
 watcher.py
 
 Watches an INCOMING directory for youtube-dl / yt-dlp style downloads, then:
-- Infers PRIMARY ARTIST + SONG TITLE (rules first, Claude fallback)
+- Infers PRIMARY ARTIST + SONG TITLE (rules first, LLM fallback: Claude or a
+  local Ollama model, per LLM_BACKEND)
 - Detects "full set" / concert-ish items and classifies a Plex label category
 - Moves (or copies) the media + sidecar files into ORGANIZED/<Artist>/
 - Writes a CLEANED + ENRICHED .info.json next to the moved media
@@ -84,7 +85,17 @@ PLEX_ENABLED = bool(PLEX_URL and PLEX_TOKEN and PLEX_SECTION_ID and PLEX_PATH_PR
 # Claude inference (artist/title/full-set classification)
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-4-5-20251001")
-USE_CLAUDE = (os.getenv("USE_CLAUDE", "1") == "1") and bool(ANTHROPIC_API_KEY)
+# LLM_BACKEND picks who answers the fallback: "anthropic" (Claude, above) or
+# "ollama" (local model via Ollama's OpenAI-compatible API; no API key needed).
+LLM_BACKEND = os.getenv("LLM_BACKEND", "anthropic").strip().lower()
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://ollama.media.svc:11434/v1")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gpt-oss:20b")
+# CPU-only: a cold model load plus generation can take a minute or two.
+OLLAMA_TIMEOUT = float(os.getenv("OLLAMA_TIMEOUT", "300"))
+USE_CLAUDE = (os.getenv("USE_CLAUDE", "1") == "1") and (
+    LLM_BACKEND == "ollama" or bool(ANTHROPIC_API_KEY)
+)
+LLM_MODEL = OLLAMA_MODEL if LLM_BACKEND == "ollama" else CLAUDE_MODEL
 
 # OpenAI — only used for the optional embeddings feature below (ENABLE_EMBEDDINGS),
 # not for classification (see Claude inference above).
@@ -183,6 +194,17 @@ def get_anthropic():
     from anthropic import Anthropic
     _anthropic_client = Anthropic(api_key=ANTHROPIC_API_KEY)  # security-agent: ignore
     return _anthropic_client
+
+_ollama_client = None
+
+def get_ollama():
+    global _ollama_client
+    if _ollama_client:
+        return _ollama_client
+    from openai import OpenAI
+    # Ollama ignores the key, but the client requires one.
+    _ollama_client = OpenAI(base_url=OLLAMA_BASE_URL, api_key="ollama", timeout=OLLAMA_TIMEOUT)
+    return _ollama_client
 
 def get_openai():
     global _openai_client
@@ -780,14 +802,27 @@ def claude_infer(info: dict, media: Path) -> Tuple[str, float, str, float, bool]
         f"DESCRIPTION:\n{desc}\n"
     )
 
-    resp = get_anthropic().messages.create(
-        model=CLAUDE_MODEL,
-        max_tokens=220,
-        system=SYSTEM_PROMPT_ARTIST_TITLE,
-        messages=[{"role": "user", "content": payload}],
-    )
-
-    text = "".join(block.text for block in resp.content if getattr(block, "type", None) == "text")
+    if LLM_BACKEND == "ollama":
+        resp = get_ollama().chat.completions.create(
+            model=OLLAMA_MODEL,
+            # gpt-oss reasons before answering and those tokens count here,
+            # so leave far more room than the ~60-token JSON answer needs.
+            max_tokens=2048,
+            response_format={"type": "json_object"},
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT_ARTIST_TITLE},
+                {"role": "user", "content": payload},
+            ],
+        )
+        text = resp.choices[0].message.content or ""
+    else:
+        resp = get_anthropic().messages.create(
+            model=CLAUDE_MODEL,
+            max_tokens=220,
+            system=SYSTEM_PROMPT_ARTIST_TITLE,
+            messages=[{"role": "user", "content": payload}],
+        )
+        text = "".join(block.text for block in resp.content if getattr(block, "type", None) == "text")
     data = json.loads(_strip_json_fences(text))
 
     artist = sanitize(str(data.get("primary_artist", UNKNOWN_ARTIST)), UNKNOWN_ARTIST)
@@ -986,9 +1021,9 @@ def decide(info: Optional[dict], media_path: Path) -> Tuple[str, float, str, flo
         try:
             cl_artist, cl_aconf, cl_song, cl_tconf, cl_full = claude_infer(info, media_path)
             artist, aconf, song, tconf, is_full_set = cl_artist, cl_aconf, cl_song, cl_tconf, cl_full
-            src = f"claude:{CLAUDE_MODEL}"
+            src = f"{LLM_BACKEND}:{LLM_MODEL}"
         except Exception as e:
-            src = f"{src} (claude-failed: {e})"
+            src = f"{src} ({LLM_BACKEND}-failed: {e})"
 
     cache_put(key, "", artist, aconf, song, tconf, is_full_set, src)
     return artist, aconf, song, tconf, is_full_set, src, key
@@ -1208,7 +1243,7 @@ def main():
     print(
         f"Watching {INCOMING} -> {ORGANIZED} (review->{NEEDS_REVIEW}) "
         f"stable={STABLE_SECONDS}s copy={COPY_MODE} "
-        f"claude={USE_CLAUDE} model={CLAUDE_MODEL} "
+        f"llm={USE_CLAUDE} backend={LLM_BACKEND} model={LLM_MODEL} "
         f"embeddings={ENABLE_EMBEDDINGS} embed_model={EMBEDDING_MODEL} dims={EMBEDDING_DIMS} "
         f"orphans={CLEAN_ORPHANS} orphan_grace={ORPHAN_GRACE_SECONDS}s",
         flush=True,
