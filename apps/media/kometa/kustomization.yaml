@@ -22,4 +22,4 @@ images:
     newTag: v2.5.5
   - name: alpine
     newName: alpine
-    newTag: "3.24"
+    newTag: "3.25"

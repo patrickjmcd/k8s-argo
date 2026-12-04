@@ -23,7 +23,7 @@ spec:
     spec:
       initContainers:
         - name: setup-config
-          image: alpine:3.24
+          image: alpine:3.25
           imagePullPolicy: IfNotPresent
           command: [sh, -c]
           args:
