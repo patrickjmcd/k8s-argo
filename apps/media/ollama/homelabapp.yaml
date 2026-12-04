@@ -2,7 +2,7 @@
 # local chat model (gpt-oss:20b, a 21B MoE with ~3.6B active params, so it is
 # usable on CPU) for Home Assistant Assist / n8n.
 # In subwave: Settings -> Embedding -> Ollama URL http://ollama.media.svc:11434,
-# model nomic-embed-text. Cluster-internal only: no route, no auth.
+# model nomic-embed-text. No auth: LAN-only route at ollama.x.pmcd.io.
 apiVersion: homelab.pmcd.io/v1alpha1
 kind: HomelabApp
 metadata:
@@ -54,8 +54,12 @@ spec:
     path: /
     liveness:
       enabled: true
+  # LAN/Tailscale only (*.x.pmcd.io), for Home Assistant and other clients
+  # outside the cluster. Ollama has no auth, so this stays off the public
+  # gateway. In-cluster clients keep using http://ollama.media.svc:11434.
   route:
-    enabled: false
+    hostnames:
+      - ollama.x.pmcd.io
   # Model cache on a node-local, unbacked-up volume (pvc.yaml), so restarts
   # don't re-download ~14GB.
   extraVolumes:
