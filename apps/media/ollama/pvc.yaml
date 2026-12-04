@@ -1,0 +1,19 @@
+# Model cache (gpt-oss:20b ~14GB + nomic-embed-text). local-path: one plain
+# directory on the node's disk (/var/lib/rancher/k3s/storage), no Longhorn
+# replicas and no b2-backup label -- models are re-downloadable, not data.
+# WaitForFirstConsumer binds it to the node the pod first lands on (media-server,
+# per preferredNodes), and the pod stays pinned there afterwards.
+# Outside the HomelabApp so kro never owns it. Prune is left enabled: it's a
+# cache, so removing Ollama from git should clean it up.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-models
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 30Gi
