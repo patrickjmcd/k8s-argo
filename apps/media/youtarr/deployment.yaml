@@ -115,12 +115,6 @@ spec:
               value: "claude-haiku-4-5-20251001"
             - name: USE_CLAUDE
               value: "1"
-            # Artist/title fallback runs on the cluster's Ollama (gpt-oss:20b)
-            # instead of Claude. Set to "anthropic" to switch back to Haiku.
-            - name: LLM_BACKEND
-              value: ollama
-            - name: OLLAMA_MODEL
-              value: gpt-oss:20b
             - name: CONF_AUTO
               value: "0.85"
             - name: CONF_REVIEW
