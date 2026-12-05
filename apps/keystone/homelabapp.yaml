@@ -39,6 +39,13 @@ spec:
     memoryRequest: 3Gi
     cpuLimit: "4"
     memoryLimit: 6Gi
+  # First start downloads ~2 GB of models (CLIP, faces, LPR, STT) before
+  # the dashboard listens, which took longer than the default 150s startup
+  # window. Allow 30 minutes.
+  probes:
+    startup:
+      failureThreshold: 180
+      periodSeconds: 10
   persistence:
     claimName: longhorn-keystone-data
     mountPath: /data
