@@ -6,8 +6,8 @@
 #
 # Protect is on 192.168.1.1 and routes to this VLAN, so it connects from its
 # 192.168.8.1 address: that goes in trusted peers (adoption and pg_hba).
-# First adoption is cross-VLAN: run `keystone announce` once (see README,
-# "Adopting across VLANs").
+# Adoption needed no `keystone announce` despite the VLAN split: Protect
+# found it on its own and adopted it from 192.168.8.1 (2026-12-04).
 apiVersion: homelab.pmcd.io/v1alpha1
 kind: HomelabApp
 metadata:
