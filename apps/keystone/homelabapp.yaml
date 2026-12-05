@@ -1,0 +1,47 @@
+# Keystone: a virtual UniFi AI Key (github.com/seeARMS/keystone) for Protect.
+# The all-in-one image bundles PostgreSQL+pgvector. Protect expects TCP 8080
+# (adoption), TCP 5432 (Find Anything) and UDP 10001 (discovery) on one IP,
+# so the pod uses macbook-debian's network (192.168.8.33); those ports were
+# free there. The AI Port (TCP 443) stays off.
+#
+# Protect is on 192.168.1.1 and routes to this VLAN, so it connects from its
+# 192.168.8.1 address: that goes in trusted peers (adoption and pg_hba).
+# First adoption is cross-VLAN: run `keystone announce` once (see README,
+# "Adopting across VLANs").
+apiVersion: homelab.pmcd.io/v1alpha1
+kind: HomelabApp
+metadata:
+  name: keystone
+  namespace: keystone
+spec:
+  image: ghcr.io/seearms/keystone-aio:0.1.7
+  # Dashboard (web.port). Bound to 0.0.0.0 so the Traefik route reaches it.
+  port: 8088
+  hostNetwork: true
+  nodeSelector:
+    kubernetes.io/hostname: macbook-debian
+  env:
+    TZ: America/Chicago
+    KEYSTONE_CONTROLLER_HOST: 192.168.1.1
+    KEYSTONE_CONTROLLER_TRUSTED_PEERS: 192.168.8.1
+    KEYSTONE_DEVICE_ADVERTISE_IP: 192.168.8.33
+    KEYSTONE_WEB_BIND_HOST: 0.0.0.0
+    # gpt-oss on Ollama is text-only; descriptions can come later.
+    KEYSTONE_VISION_PROVIDER: disabled
+    KEYSTONE_FACES_ENABLED: "true"
+    KEYSTONE_LPR_ENABLED: "true"
+    KEYSTONE_STT_ENABLED: "true"
+    KEYSTONE_AIPORT_ENABLED: "false"
+  # ~4-4.5 GB for embeddings + faces + LPR + STT per the README. The CPU
+  # limit is only a runaway guard.
+  resources:
+    cpuRequest: 500m
+    memoryRequest: 3Gi
+    cpuLimit: "4"
+    memoryLimit: 6Gi
+  persistence:
+    claimName: longhorn-keystone-data
+    mountPath: /data
+  route:
+    hostnames:
+    - keystone.x.pmcd.io

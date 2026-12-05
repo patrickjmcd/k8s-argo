@@ -1,0 +1,19 @@
+# /data holds the bundled PostgreSQL (Find Anything index), the config and the
+# adoption identity. Losing it means re-adopting in Protect, so it goes to B2.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: longhorn-keystone-data
+  namespace: keystone
+  labels:
+    recurring-job-group.longhorn.io/b2-backup: enabled
+    recurring-job.longhorn.io/source: enabled
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 10Gi

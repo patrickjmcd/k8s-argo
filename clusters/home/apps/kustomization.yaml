@@ -27,6 +27,7 @@ resources:
   - romm.yaml
   - tracearr.yaml
   - homebridge.yaml
+  - keystone.yaml
   - sonos-analyzer.yaml
   - sonos-exporter.yaml
   - mealie.yaml
