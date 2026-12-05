@@ -58,10 +58,10 @@ spec:
     startup:
       failureThreshold: 180
       periodSeconds: 10
-  # ANTHROPIC_API_KEY from the youtubedl 1Password item (youtarr's postprocessor key).
+  # ANTHROPIC_API_KEY from the dedicated keystone 1Password item.
   onePassword:
     enabled: true
-    itemPath: vaults/Kubernetes/items/youtubedl
+    itemPath: vaults/Kubernetes/items/keystone
   persistence:
     claimName: longhorn-keystone-data
     mountPath: /data
