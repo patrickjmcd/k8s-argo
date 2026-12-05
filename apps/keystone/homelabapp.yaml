@@ -1,8 +1,8 @@
 # Keystone: a virtual UniFi AI Key (github.com/seeARMS/keystone) for Protect.
 # The all-in-one image bundles PostgreSQL+pgvector. Protect expects TCP 8080
 # (adoption), TCP 5432 (Find Anything) and UDP 10001 (discovery) on one IP,
-# so the pod uses macbook-debian's network (192.168.8.33); those ports were
-# free there. The AI Port (TCP 443) stays off.
+# so the pod uses media-server's network (192.168.8.60); those ports were
+# free there. Moved off macbook-debian (8 cores) for CPU headroom. The AI Port (TCP 443) stays off.
 #
 # Protect is on 192.168.1.1 and routes to this VLAN, so it connects from its
 # 192.168.8.1 address: that goes in trusted peers (adoption and pg_hba).
@@ -19,14 +19,19 @@ spec:
   port: 8088
   hostNetwork: true
   nodeSelector:
-    kubernetes.io/hostname: macbook-debian
+    kubernetes.io/hostname: media-server
+  tolerations:
+  - key: dedicated
+    operator: Equal
+    value: heavy
+    effect: NoSchedule
   env:
     TZ: America/Chicago
     KEYSTONE_CONTROLLER_HOST: 192.168.1.1
     KEYSTONE_CONTROLLER_TRUSTED_PEERS: 192.168.8.1
-    KEYSTONE_DEVICE_ADVERTISE_IP: 192.168.8.33
+    KEYSTONE_DEVICE_ADVERTISE_IP: 192.168.8.60
     KEYSTONE_WEB_BIND_HOST: 0.0.0.0
-    # gpt-oss on Ollama is text-only; descriptions can come later.
+    # No local vision model; descriptions can come later.
     KEYSTONE_VISION_PROVIDER: disabled
     KEYSTONE_FACES_ENABLED: "true"
     KEYSTONE_LPR_ENABLED: "true"
@@ -37,7 +42,7 @@ spec:
   resources:
     cpuRequest: 500m
     memoryRequest: 3Gi
-    cpuLimit: "4"
+    cpuLimit: "8"
     memoryLimit: 6Gi
   # First start downloads ~2 GB of models (CLIP, faces, LPR, STT) before
   # the dashboard listens, which took longer than the default 150s startup
