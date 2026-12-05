@@ -31,8 +31,15 @@ spec:
     KEYSTONE_CONTROLLER_TRUSTED_PEERS: 192.168.8.1
     KEYSTONE_DEVICE_ADVERTISE_IP: 192.168.8.60
     KEYSTONE_WEB_BIND_HOST: 0.0.0.0
-    # No local vision model; descriptions can come later.
-    KEYSTONE_VISION_PROVIDER: disabled
+    # Event descriptions on Claude Haiku 5.5 (~$3/month at ~250 events/day).
+    # Local qwen3.5:4b took ~55s per event on media-server's CPU, too close
+    # to Keystone's 75s timeout. Three frames per event go to Anthropic.
+    KEYSTONE_VISION_PROVIDER: anthropic
+    KEYSTONE_VISION_BASE_URL: https://api.anthropic.com
+    KEYSTONE_VISION_MODEL: claude-haiku-5-5
+    # A ${VAR} reference Keystone resolves itself, so the key stays in the
+    # 1Password Secret below.
+    KEYSTONE_VISION_API_KEY: "${ANTHROPIC_API_KEY}"
     KEYSTONE_FACES_ENABLED: "true"
     KEYSTONE_LPR_ENABLED: "true"
     KEYSTONE_STT_ENABLED: "true"
@@ -51,6 +58,10 @@ spec:
     startup:
       failureThreshold: 180
       periodSeconds: 10
+  # ANTHROPIC_API_KEY from youtarr's 1Password item (the same key).
+  onePassword:
+    enabled: true
+    itemPath: vaults/Kubernetes/items/Youtarr
   persistence:
     claimName: longhorn-keystone-data
     mountPath: /data
