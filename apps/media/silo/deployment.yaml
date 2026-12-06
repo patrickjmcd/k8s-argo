@@ -50,8 +50,13 @@ spec:
             # (devic.es/dri below). Check Admin > Playback > Settings.
             - {name: SILO_HW_ACCEL, value: vaapi}
             - {name: SILO_HW_DEVICE, value: /dev/dri/renderD128}
-            - {name: SILO_PUBLIC_URL, value: "https://silo.x.pmcd.io"}
-            # Traefik reaches pods from the pod network.
+            # Public like Jellyfin: silo.pmcd.dev -> Pangolin VPS -> newt
+            # tunnel (core/pangolin-newt) -> silo.media.svc:8080. That
+            # resource is set in the Pangolin dashboard, not here. LAN
+            # clients use silo.x.pmcd.io through Traefik.
+            - {name: SILO_PUBLIC_URL, value: "https://silo.pmcd.dev"}
+            - {name: SILO_LOCAL_URL, value: "https://silo.x.pmcd.io"}
+            # Traefik and newt reach pods from the pod network.
             - {name: SILO_TRUSTED_PROXIES, value: "10.42.0.0/16"}
           ports:
             - {name: http, containerPort: 8080, protocol: TCP}
