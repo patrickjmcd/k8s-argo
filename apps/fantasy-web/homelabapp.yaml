@@ -13,7 +13,7 @@ metadata:
   name: fantasy-web
   namespace: default
 spec:
-  image: ghcr.io/patrickjmcd/fantasy-football-copilot:efc4b3c
+  image: ghcr.io/patrickjmcd/fantasy-football-copilot:2ec43cd
   imagePullSecrets:
   - ghcr-registry-cred
   port: 80
