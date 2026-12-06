@@ -57,6 +57,13 @@
   ],
   "packageRules": [
     {
+      "description": "Silo (apps/media/silo) tags builds build-N, several a day, and is pre-1.0. Treat the build number as a version so Renovate can see newer builds, but batch them into one weekly PR for review (each build can carry one-way DB migrations).",
+      "matchPackageNames": ["ghcr.io/silo-server/silo-server"],
+      "versioning": "regex:^build-(?<major>\\d+)$",
+      "schedule": ["before 6am on monday"],
+      "automerge": false
+    },
+    {
       "description": "youtarr's MariaDB: stay on the 11.8 LTS (supported into 2028). 13.0 is a rolling release with no further bug fixes, and MariaDB can't be downgraded after an upgrade. Move to the next LTS (12.3) deliberately.",
       "matchPackageNames": ["mariadb"],
       "allowedVersions": "<11.9"

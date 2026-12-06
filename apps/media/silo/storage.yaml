@@ -1,10 +1,14 @@
 # Silo's /config: Redis data, plugins, artwork, subtitles and uploads (the
-# database is on shared-postgres). No B2 backup label while it's a test.
+# database is on shared-postgres, backed up with it). Backed up to B2.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: longhorn-silo-config
   namespace: media
+  labels:
+    recurring-job-group.longhorn.io/b2-backup: enabled
+    # makes Longhorn sync the label above from this PVC to its volume
+    recurring-job.longhorn.io/source: enabled
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:

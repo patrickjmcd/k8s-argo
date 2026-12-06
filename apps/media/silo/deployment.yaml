@@ -63,6 +63,23 @@ spec:
             - {name: SILO_LOCAL_URL, value: "https://silo.x.pmcd.io"}
             # Traefik and newt reach pods from the pod network.
             - {name: SILO_TRUSTED_PROXIES, value: "10.42.0.0/16"}
+            # Public on silo.pmcd.dev, so no self sign-up; invite users from
+            # the admin pages. (Setting it here greys the admin toggle out.)
+            - {name: SILO_SIGNUP_ENABLED, value: "false"}
+            # Email (invites, password resets, notifications) through Mailgun,
+            # from mail.pmcd.dev like Outline. Port 587 is STARTTLS.
+            - {name: SILO_SMTP_ENABLED, value: "true"}
+            - name: SILO_SMTP_HOST
+              valueFrom: {secretKeyRef: {name: silo-mailgun, key: SMTP_HOST}}
+            - name: SILO_SMTP_PORT
+              valueFrom: {secretKeyRef: {name: silo-mailgun, key: SMTP_PORT}}
+            - {name: SILO_SMTP_SECURITY, value: starttls}
+            - name: SILO_SMTP_USER
+              valueFrom: {secretKeyRef: {name: silo-mailgun, key: SMTP_USERNAME}}
+            - name: SILO_SMTP_PASSWORD
+              valueFrom: {secretKeyRef: {name: silo-mailgun, key: SMTP_PASSWORD}}
+            - {name: SILO_SMTP_FROM_ADDRESS, value: silo@mail.pmcd.dev}
+            - {name: SILO_SMTP_FROM_NAME, value: Silo}
           ports:
             - {name: http, containerPort: 8080, protocol: TCP}
             - {name: jellyfin, containerPort: 8096, protocol: TCP}
