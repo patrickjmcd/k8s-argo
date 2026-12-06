@@ -32,8 +32,18 @@ spec:
     publicHostnames:
     - seerr.pmcd.io
     - request.pmcd.dev
+  # Database: seerr on shared-postgres (core/postgres), trust auth, so DB_PASS
+  # is a placeholder Seerr insists on. Moved off SQLite on the SMB share in Dec
+  # 2026 (pgloader, per docs.seerr.dev); the old db.sqlite3 is still on the
+  # share. settings.json stays in /app/config.
   env:
     TZ: America/Chicago
+    DB_TYPE: postgres
+    DB_HOST: shared-postgres-rw.postgres.svc.cluster.local
+    DB_PORT: "5432"
+    DB_USER: seerr
+    DB_PASS: trust-auth-unused
+    DB_NAME: seerr
   persistence:
     claimName: smb-seerr-claim
     mountPath: /app/config
