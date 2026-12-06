@@ -1,0 +1,110 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: silo
+  namespace: media
+  labels:
+    app.kubernetes.io/name: silo
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # RWO config volume holding a live Postgres
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: silo
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: silo
+    spec:
+      # media-server: the only node with a GPU, next to the media share.
+      nodeSelector:
+        kubernetes.io/hostname: media-server
+      tolerations:
+        - key: dedicated
+          value: heavy
+          effect: NoSchedule
+      # Postgres needs time to stop cleanly (upstream uses a 2m stop timeout).
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: silo
+          image: silo
+          envFrom:
+            - secretRef:
+                name: silo-1pw   # SECRET_KEY
+          env:
+            - {name: TZ, value: America/Chicago}
+            # Runs as root and drops to PUID; the CIFS media share is 0755, so
+            # any uid can read it. Silo adds this user to /dev/dri's group.
+            - {name: PUID, value: "1000"}
+            - {name: PGID, value: "1000"}
+            - {name: PORT, value: "8080"}
+            - {name: JF_PORT, value: "8096"}
+            - {name: ABS_PORT, value: "13378"}
+            # The image defaults Redis off (Compose turns it on).
+            - {name: ENABLE_REDIS, value: "true"}
+            # Postgres auto-tuning reads the cgroup memory limit below.
+            - {name: POSTGRES_TUNE, value: auto}
+            - {name: POSTGRES_SHM_SIZE, value: 1gb}
+            # AMD Vega iGPU via VA-API, handed in by generic-device-plugin
+            # (devic.es/dri below). Check Admin > Playback > Settings.
+            - {name: SILO_HW_ACCEL, value: vaapi}
+            - {name: SILO_HW_DEVICE, value: /dev/dri/renderD128}
+            - {name: SILO_PUBLIC_URL, value: "https://silo.x.pmcd.io"}
+            # Traefik reaches pods from the pod network.
+            - {name: SILO_TRUSTED_PROXIES, value: "10.42.0.0/16"}
+          ports:
+            - {name: http, containerPort: 8080, protocol: TCP}
+            - {name: jellyfin, containerPort: 8096, protocol: TCP}
+            - {name: abs, containerPort: 13378, protocol: TCP}
+          # First start runs migrations and installs plugins; upstream's own
+          # health check allows 20 minutes.
+          startupProbe:
+            httpGet: {path: /api/v1/ready, port: http}
+            periodSeconds: 10
+            failureThreshold: 120
+          readinessProbe:
+            httpGet: {path: /api/v1/ready, port: http}
+            periodSeconds: 15
+          livenessProbe:
+            httpGet: {path: /api/v1/health, port: http}
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+            limits:
+              memory: 8Gi   # includes the memory-backed /dev/shm
+              devic.es/dri: 1
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: media
+              mountPath: /mnt/media
+              readOnly: true
+            - name: transcode
+              mountPath: /tmp/silo-transcode
+            - name: download-artifacts
+              mountPath: /tmp/silo-download-artifacts
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: longhorn-silo-config
+        - name: media
+          persistentVolumeClaim:
+            claimName: smb-media-claim
+            readOnly: true
+        - name: transcode
+          emptyDir:
+            sizeLimit: 20Gi
+        - name: download-artifacts
+          emptyDir:
+            sizeLimit: 10Gi
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi

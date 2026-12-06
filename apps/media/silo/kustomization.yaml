@@ -1,0 +1,20 @@
+# Silo (siloserver.org): self-hosted media server with Jellyfin- and
+# Audiobookshelf-compatible endpoints. TEST deployment on media-server (Dec
+# 2026), next to bare-metal Jellyfin, reading the same media share read-only.
+# To remove: drop "silo" from clusters/home/apps/media.yaml, then delete the
+# longhorn-silo-config PVC by hand (prune-disabled).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: media
+resources:
+  - 1password.secret.yaml
+  - storage.yaml
+  - deployment.yaml
+  - service.yaml
+  - httproute.yaml
+
+images:
+  - name: silo
+    # Upstream tags are build-N (ordered), commit SHAs and a moving latest.
+    newName: ghcr.io/silo-server/silo-server
+    newTag: build-1302

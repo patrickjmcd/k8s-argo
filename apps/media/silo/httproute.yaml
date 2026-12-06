@@ -1,0 +1,25 @@
+# Web app and native Silo apps. The Jellyfin- (8096) and Audiobookshelf-
+# compatible (13378) ports are cluster-internal only for the test.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: silo-httproute
+  namespace: media
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: traefik-gateway
+      namespace: default
+  hostnames:
+    - silo.x.pmcd.io
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: silo
+          kind: Service
+          namespace: media
+          port: 8080

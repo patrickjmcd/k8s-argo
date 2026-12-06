@@ -1,0 +1,80 @@
+# Exposes media-server's AMD Radeon iGPU (Ryzen 7 5800H, Vega) to pods as the
+# extended resource devic.es/dri, so a pod gets /dev/dri by asking for it in
+# resources.limits instead of running privileged with a hostPath. Added Dec
+# 2026 for the Silo test (apps/media/silo, VA-API transcoding); ErsatzTV could
+# move back to VAAPI the same way.
+#
+# The plugin itself is not privileged either: it reads /dev and registers
+# with the kubelet over the device-plugins socket (upstream manifest,
+# github.com/squat/generic-device-plugin). Only media-server has a GPU, so it
+# only runs there. count: 4 lets up to four pods hold the GPU at once (VA-API
+# is happy to share a render node).
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: generic-device-plugin
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: generic-device-plugin
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: generic-device-plugin
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: generic-device-plugin
+    spec:
+      automountServiceAccountToken: false
+      priorityClassName: system-node-critical
+      nodeSelector:
+        kubernetes.io/hostname: media-server
+      tolerations:
+        - operator: Exists
+          effect: NoSchedule
+        - operator: Exists
+          effect: NoExecute
+      containers:
+        - name: generic-device-plugin
+          # Upstream only publishes commit-SHA tags (and latest).
+          image: squat/generic-device-plugin:0ae0011
+          args:
+            - --device
+            - |
+              name: dri
+              groups:
+                - count: 4
+                  paths:
+                    - path: /dev/dri/renderD128
+                    - path: /dev/dri/card*
+                      optional: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 10Mi
+            limits:
+              memory: 32Mi
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: device-plugin
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: dev
+              mountPath: /dev
+      volumes:
+        - name: device-plugin
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+        - name: dev
+          hostPath:
+            path: /dev

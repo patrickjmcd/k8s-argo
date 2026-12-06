@@ -341,6 +341,8 @@ IP pool: `192.168.8.200–192.168.8.210`. Traefik LoadBalancer gets `.200`. L2 a
 
 The cluster has no GPU nodes. The Jetson Nano (`jetson-nano-kube0`) was retired — it could not run an eBPF CNI datapath or attach Longhorn volumes on its L4T/Tegra kernel, and its GPU workloads (piper TTS, openwakeword) were dropped along with the NVIDIA device plugin and runtime config.
 
+The one GPU in use is media-server's AMD Radeon iGPU (Ryzen 7 5800H): `core/generic-device-plugin` exposes `/dev/dri` as the extended resource `devic.es/dri` (count 4), so a pod asks for `devic.es/dri: 1` in `resources.limits` and gets the render node without running privileged. Silo (`apps/media/silo`) uses it for VA-API.
+
 ## Node Bootstrap Requirements (all nodes)
 
 **CNI** — the cluster runs **Cilium** (Flux HelmRelease in `clusters/home/core/cilium.yaml`) as its only CNI; flannel was removed in Sept 2026 (`docs/cilium-migration.md`). k3s still runs with `--flannel-backend=none` — required, or k3s starts its built-in flannel alongside Cilium. Cilium's `install-cni-binaries` init container only drops in `cilium-cni` and writes `/etc/cni/net.d/05-cilium.conflist`, so k3s does NOT provide the standard CNI plugins either: every new node needs the base plugins (`loopback`, `portmap`, …) in `/opt/cni/bin` before pods can start. Symptom when missing: `FailedCreatePodSandBox … failed to find plugin "loopback" in path [/opt/cni/bin]`.

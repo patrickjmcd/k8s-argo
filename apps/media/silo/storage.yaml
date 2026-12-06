@@ -1,0 +1,16 @@
+# Silo's /config: its bundled PostgreSQL 18 (pgvector) and Redis data,
+# plugins, artwork, subtitles and uploads. No B2 backup label while it's a test.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: longhorn-silo-config
+  namespace: media
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 20Gi
