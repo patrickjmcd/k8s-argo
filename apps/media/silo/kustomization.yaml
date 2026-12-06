@@ -16,5 +16,8 @@ resources:
 images:
   - name: silo
     # Upstream tags are build-N (ordered), commit SHAs and a moving latest.
+    # Only recent builds are the all-in-one image (/init, bundled Postgres 18
+    # and Redis); old ones such as build-1302 are the bare binary and exit
+    # with "DATABASE_URL is required".
     newName: ghcr.io/silo-server/silo-server
-    newTag: build-1302
+    newTag: build-3330
