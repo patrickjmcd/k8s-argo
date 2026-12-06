@@ -1,5 +1,7 @@
 # Web app and native Silo apps. The Jellyfin- (8096) and Audiobookshelf-
 # compatible (13378) ports are cluster-internal only for the test.
+# silo.pmcd.dev is public through Pangolin (target silo.media.svc:8080, set in
+# its dashboard); at home Pi-hole points it here instead, like jellyfin.pmcd.dev.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -13,6 +15,7 @@ spec:
       namespace: default
   hostnames:
     - silo.x.pmcd.io
+    - silo.pmcd.dev
   rules:
     - matches:
         - path:
