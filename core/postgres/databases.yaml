@@ -260,3 +260,15 @@ spec:
       ensure: present
     - name: pg_trgm
       ensure: present
+---
+# Seerr (apps/media/seerr). Moved off SQLite on the SMB share (Dec 2026).
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: seerr
+  namespace: postgres
+spec:
+  name: seerr
+  owner: seerr
+  cluster:
+    name: shared-postgres

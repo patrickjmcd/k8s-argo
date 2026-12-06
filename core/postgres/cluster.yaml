@@ -70,6 +70,7 @@ spec:
       - host all barista all trust
       - host all sportarr all trust
       - host all silo all trust
+      - host all seerr all trust
       - host all backup all trust
 
   # Archive WAL and take base backups to B2 (objectstore-b2.yaml).
@@ -171,6 +172,11 @@ spec:
         login: true
         inherit: true
         connectionLimit: 20   # Silo's pool is capped at 15 (SILO_DB_MAX_CONNECTIONS)
+      - name: seerr
+        ensure: present
+        login: true
+        inherit: true
+        connectionLimit: -1
       - name: adsb
         ensure: present
         login: true
