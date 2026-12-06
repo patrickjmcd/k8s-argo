@@ -1,5 +1,5 @@
-# Silo's /config: its bundled PostgreSQL 18 (pgvector) and Redis data,
-# plugins, artwork, subtitles and uploads. No B2 backup label while it's a test.
+# Silo's /config: Redis data, plugins, artwork, subtitles and uploads (the
+# database is on shared-postgres). No B2 backup label while it's a test.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

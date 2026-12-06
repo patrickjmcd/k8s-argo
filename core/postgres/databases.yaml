@@ -239,3 +239,24 @@ spec:
   owner: barista
   cluster:
     name: shared-postgres
+---
+# Silo test (apps/media/silo). Its migrations create these extensions, but
+# vector needs a superuser, so CNPG creates all three up front. Silo also
+# tries pg_stat_statements, only where it's preloaded (not here), and skips it.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: silo
+  namespace: postgres
+spec:
+  name: silo
+  owner: silo
+  cluster:
+    name: shared-postgres
+  extensions:
+    - name: vector
+      ensure: present
+    - name: citext
+      ensure: present
+    - name: pg_trgm
+      ensure: present

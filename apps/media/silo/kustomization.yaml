@@ -1,8 +1,10 @@
 # Silo (siloserver.org): self-hosted media server with Jellyfin- and
 # Audiobookshelf-compatible endpoints. TEST deployment on media-server (Dec
 # 2026), next to bare-metal Jellyfin, reading the same media share read-only.
-# To remove: drop "silo" from clusters/home/apps/media.yaml, then delete the
-# longhorn-silo-config PVC by hand (prune-disabled).
+# Database: silo on shared-postgres (core/postgres). To remove: drop "silo"
+# from clusters/home/apps/media.yaml and the silo role, pg_hba line and
+# Database from core/postgres, then delete the longhorn-silo-config PVC by
+# hand (prune-disabled).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: media

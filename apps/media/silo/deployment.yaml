@@ -41,11 +41,16 @@ spec:
             - {name: PORT, value: "8080"}
             - {name: JF_PORT, value: "8096"}
             - {name: ABS_PORT, value: "13378"}
-            # The image defaults Redis off (Compose turns it on).
+            # Database on the shared CNPG cluster (trust auth from the pod
+            # network, like barista and stubs; core/postgres). Setting
+            # DATABASE_URL turns the image's bundled Postgres off, and the DB
+            # is backed up with the rest of shared-postgres to B2.
+            - name: DATABASE_URL
+              value: postgres://silo@shared-postgres-rw.postgres.svc.cluster.local:5432/silo?sslmode=disable
+            # shared-postgres has max_connections 100 for every app.
+            - {name: SILO_DB_MAX_CONNECTIONS, value: "15"}
+            # Bundled Redis stays (the image defaults it off).
             - {name: ENABLE_REDIS, value: "true"}
-            # Postgres auto-tuning reads the cgroup memory limit below.
-            - {name: POSTGRES_TUNE, value: auto}
-            - {name: POSTGRES_SHM_SIZE, value: 1gb}
             # AMD Vega iGPU via VA-API, handed in by generic-device-plugin
             # (devic.es/dri below). Check Admin > Playback > Settings.
             - {name: SILO_HW_ACCEL, value: vaapi}
@@ -79,9 +84,9 @@ spec:
           resources:
             requests:
               cpu: 500m
-              memory: 2Gi
+              memory: 1Gi
             limits:
-              memory: 8Gi   # includes the memory-backed /dev/shm
+              memory: 4Gi
               devic.es/dri: 1
           volumeMounts:
             - name: config
@@ -93,8 +98,6 @@ spec:
               mountPath: /tmp/silo-transcode
             - name: download-artifacts
               mountPath: /tmp/silo-download-artifacts
-            - name: shm
-              mountPath: /dev/shm
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -109,7 +112,3 @@ spec:
         - name: download-artifacts
           emptyDir:
             sizeLimit: 10Gi
-        - name: shm
-          emptyDir:
-            medium: Memory
-            sizeLimit: 1Gi
