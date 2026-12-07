@@ -1,0 +1,73 @@
+# Morning digest of what Renovate updated in the last 24h (Gitea + GitHub),
+# POSTed to a Home Assistant webhook, which shows it on a dashboard card and
+# sends a phone push. Claude writes it when ANTHROPIC_API_KEY is set; without
+# it the script writes a plain digest from versions and release notes. See
+# renovate-digest.py and, for the Home Assistant side, docs/renovate-digest.md.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: renovate-digest
+  namespace: cron
+spec:
+  schedule: "0 7 * * *"
+  timeZone: America/Chicago
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      # One try: a retry would call Claude (and post) a second time.
+      backoffLimit: 0
+      activeDeadlineSeconds: 1200
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: digest
+              # slim, not alpine: the anthropic SDK's deps ship glibc wheels.
+              image: python:3.15-slim
+              command:
+                - sh
+                - -c
+                - >-
+                  pip install --quiet --no-cache-dir --root-user-action=ignore
+                  -r /scripts/renovate-digest-requirements.txt
+                  && exec python3 /scripts/renovate-digest.py
+              # GITHUB_TOKEN, HA_WEBHOOK_URL and the optional ANTHROPIC_API_KEY
+              # come from the 1Password item.
+              envFrom:
+                - secretRef: {name: renovate-digest-1pw}
+              env:
+                - name: GITEA_URL
+                  value: http://gitea.gitea.svc.cluster.local:3000
+                - name: GITEA_REPOS
+                  value: patrickjmcd/k8s-argo
+                - name: GITHUB_OWNER
+                  value: patrickjmcd
+                - name: LOOKBACK_HOURS
+                  value: "24"
+                # Plain digest only: always list these under Routine.
+                - name: ROUTINE_DEPS
+                  value: renovatebot/renovate
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {memory: 512Mi}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+          volumes:
+            - name: scripts
+              configMap: {name: renovate-digest}
+---
+# vaults/Kubernetes/items/renovate-digest:
+#   ANTHROPIC_API_KEY  Claude API key; optional, leave it out for the
+#                      plain (no-AI) digest
+#   GITHUB_TOKEN       GitHub token; no scopes needed for public repos
+#                      (repo read to include private ones)
+#   HA_WEBHOOK_URL     http://192.168.1.21:8123/api/webhook/<id>
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: renovate-digest-1pw
+  namespace: cron
+spec:
+  itemPath: "vaults/Kubernetes/items/renovate-digest"

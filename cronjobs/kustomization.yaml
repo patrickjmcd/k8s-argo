@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - lake-info.cronjob.yaml
   - github-backup.cronjob.yaml
+  - renovate-digest.cronjob.yaml
   - namespace.yaml
   - 1password.secret.yaml
 configMapGenerator:
@@ -10,5 +11,10 @@ configMapGenerator:
     namespace: cron
     files:
       - github-backup.py
+  - name: renovate-digest
+    namespace: cron
+    files:
+      - renovate-digest.py
+      - renovate-digest-requirements.txt
 generatorOptions:
   disableNameSuffixHash: true
