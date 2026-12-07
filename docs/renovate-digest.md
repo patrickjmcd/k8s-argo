@@ -28,9 +28,12 @@ no other change.
   no notes found gets only a link.
 - **Claude (key set):** Claude reads the notes and writes what changed and why
   you'd care, searching the web for notable updates with no notes. Model
-  `claude-opus-5-5` (set `MODEL` to change it); roughly $0.20–0.60 a day,
-  estimated. If the call fails, the job sends the plain digest with "(AI summary
-  failed)" in the headline and exits non-zero.
+  `claude-haiku-5-5` by default, a few cents a run; set `MODEL` on the CronJob
+  to `claude-sonnet-5-5` or `claude-opus-5-5` for more judgment. Web lookups
+  are capped (4 searches, 4 fetches of up to 5k tokens): an uncapped Opus run
+  read ~220k tokens of fetched pages, about $0.95. If the call fails, the job
+  sends the plain digest with "(AI summary failed)" in the headline and exits
+  non-zero.
 
 ## Payload
 

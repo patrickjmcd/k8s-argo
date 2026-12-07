@@ -45,7 +45,10 @@ GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 # GitHub mirrors of Gitea repos carry the same commits; skip them there.
 GITHUB_SKIP = {r.split("/")[-1] for r in GITEA_REPOS}
 HA_WEBHOOK_URL = os.getenv("HA_WEBHOOK_URL")
-MODEL = os.getenv("MODEL", "claude-opus-5-5")
+# Haiku is plenty for summarizing release notes and costs a few cents a run;
+# set MODEL=claude-sonnet-5-5 or claude-opus-5-5 for more judgment.
+MODEL = os.getenv("MODEL", "claude-haiku-5-5")
+IS_HAIKU = MODEL.startswith("claude-haiku")
 # Dependencies listed under Routine in the plain digest whatever the bump
 # (substring match): Renovate itself ships a minor most days.
 ROUTINE_DEPS = [d for d in os.getenv("ROUTINE_DEPS", "renovatebot/renovate").split(",") if d]
@@ -266,7 +269,9 @@ the diff of the first bump (showing the version it came from), links, and releas
 when they were found. For an entry with no notes whose update looks like more than a \
 routine patch (a minor or major version, or an app the reader uses directly), use web \
 search and web fetch to find its release notes. Skip the lookup for patch bumps, \
-digest-only bumps and build tooling.
+digest-only bumps and build tooling. Look up at most four dependencies, the ones the \
+reader is most likely to care about, and fetch one page for each: the release page for \
+that version, which a search result usually names.
 
 Write for a reader skimming on a phone. Lead with what matters: new features they might \
 want to use, breaking changes or required actions, deprecations, and security fixes. Be \
@@ -291,8 +296,16 @@ under 5000 characters."""
 def summarize(groups):
     client = anthropic.Anthropic()
     messages = [{"role": "user", "content": json.dumps(groups, indent=1)}]
-    tools = [{"type": "web_search_20260209", "name": "web_search", "max_uses": 8},
-             {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": 8}]
+    # Fetched pages are most of the cost (an uncapped run read ~220k tokens of
+    # them), so cap both the number of lookups and how much of a page is read.
+    # Haiku takes the basic web tool versions; the others get dynamic filtering.
+    search, fetch = (("web_search_20250305", "web_fetch_20250910") if IS_HAIKU
+                     else ("web_search_20260209", "web_fetch_20260209"))
+    tools = [{"type": search, "name": "web_search", "max_uses": 4},
+             {"type": fetch, "name": "web_fetch", "max_uses": 4, "max_content_tokens": 5000}]
+    # Server-side refusal fallback where the model has one (not Haiku).
+    extra = {} if IS_HAIKU else {"betas": ["server-side-fallback-2026-07-01"],
+                                 "fallbacks": "default"}
     for _ in range(5):
         response = client.beta.messages.create(
             model=MODEL,
@@ -301,8 +314,7 @@ def summarize(groups):
             messages=messages,
             tools=tools,
             output_config={"effort": "medium"},
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
+            **extra,
         )
         log(f"claude: stop={response.stop_reason} in={response.usage.input_tokens} "
             f"out={response.usage.output_tokens} model={response.model}")
@@ -452,6 +464,7 @@ def main():
         post({**payload, "mode": "plain", "headline": f"{headline} (AI summary failed)",
               "markdown": markdown})
         return 1
+    log(f"{headline}\n{markdown}")
     post({**payload, "mode": "claude", "headline": headline, "markdown": markdown})
     return 0
 
