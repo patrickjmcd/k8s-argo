@@ -46,5 +46,13 @@ spec:
       mountPath: /music
       subPath: music/library
       readOnly: true
+    # Aurral's own Library folder (apps/media/aurral): flow/playlist tracks and
+    # albums Lidarr couldn't get. A second Navidrome library (Settings ->
+    # Libraries, path /music-aurral), not a remount of music/ -- that would
+    # change every existing track's path.
+    - name: media
+      mountPath: /music-aurral
+      subPath: music/aurral
+      readOnly: true
   glance:
     monitor: true
