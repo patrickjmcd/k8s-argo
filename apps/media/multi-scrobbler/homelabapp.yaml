@@ -18,19 +18,23 @@ spec:
   env:
     TZ: America/Chicago
     BASE_URL: https://multi-scrobbler.x.pmcd.io
-    SPOTIFY_ID: spotify
-    # Spotify only accepts https redirect URIs (or http://127.0.0.1).
-    SPOTIFY_REDIRECT_URI: https://multi-scrobbler.x.pmcd.io/callback
+    # The Spotify source lives in config.json below (env config can't carry
+    # playTransform rules, and config.json sourceDefaults drop them). Any
+    # SPOTIFY_* env -- the 1Password fields included -- makes an env Source
+    # too, so switch that one off. Its ID must differ from the config.json
+    # one: two Sources with the same ID are both disabled.
+    SPOTIFY_ID: spotify-env-disabled
+    SPOTIFY_ENABLE: "false"
     KOITO_ID: koito
     KOITO_URL: http://koito.media.svc.cluster.local
     KOITO_USER: patrickjmcd
   onePassword:
     enabled: true
-  # AIO config next to the env-configured Spotify source/Koito client:
-  # sourceDefaults apply to every Source, env ones included. The match stage
-  # discards the kids' Ms. Rachel plays before they reach any scrobbler.
-  # subPath keeps the rest of /config (tokens, ms.db) on the PVC; Reloader
-  # restarts the pod when this changes.
+  # AIO config. The Spotify source keeps id/name "spotify" so it reuses the
+  # stored OAuth tokens (/config/currentCreds-spotify.json) and play history;
+  # [[VAR]] is filled from the 1Password env. The match stage discards the
+  # kids' Ms. Rachel plays before they reach any scrobbler. subPath keeps the
+  # rest of /config on the PVC; Reloader restarts the pod when this changes.
   configMap:
     enabled: true
     mountPath: /config/config.json
@@ -38,18 +42,30 @@ spec:
     data:
       config.json: |
         {
-          "sourceDefaults": {
-            "playTransform": {
-              "preCompare": [
-                {
-                  "type": "match",
-                  "artists": ["/^ms\\.? rachel$/i"],
-                  "onSuccessAction": "discard",
-                  "onFailure": "continue"
+          "sources": [
+            {
+              "type": "spotify",
+              "id": "spotify",
+              "name": "spotify",
+              "data": {
+                "clientId": "[[SPOTIFY_CLIENT_ID]]",
+                "clientSecret": "[[SPOTIFY_CLIENT_SECRET]]",
+                "redirectUri": "https://multi-scrobbler.x.pmcd.io/callback"
+              },
+              "options": {
+                "playTransform": {
+                  "preCompare": [
+                    {
+                      "type": "match",
+                      "artists": ["/^ms\\.? rachel$/i"],
+                      "onSuccessAction": "discard",
+                      "onFailure": "continue"
+                    }
+                  ]
                 }
-              ]
+              }
             }
-          }
+          ]
         }
   # The image runs as 65532; fsGroup makes /config writable for it.
   securityContext:
