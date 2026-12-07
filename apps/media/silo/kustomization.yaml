@@ -22,4 +22,4 @@ images:
     # and Redis); old ones such as build-1302 are the bare binary and exit
     # with "DATABASE_URL is required".
     newName: ghcr.io/silo-server/silo-server
-    newTag: build-3330
+    newTag: build-3339
