@@ -1,5 +1,6 @@
 # multi-scrobbler: polls Spotify's recently-played and scrobbles it to Koito
-# (apps/media/koito). Navidrome scrobbles to Koito directly, not through here.
+# (apps/media/koito). Navidrome scrobbles to Koito directly, not through here,
+# so the Ms. Rachel filter below only covers Spotify.
 #
 # 1Password item "multi-scrobbler": SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET
 # from a Spotify developer app (must be owned by a Premium account since Mar
@@ -25,6 +26,31 @@ spec:
     KOITO_USER: patrickjmcd
   onePassword:
     enabled: true
+  # AIO config next to the env-configured Spotify source/Koito client:
+  # sourceDefaults apply to every Source, env ones included. The match stage
+  # discards the kids' Ms. Rachel plays before they reach any scrobbler.
+  # subPath keeps the rest of /config (tokens, ms.db) on the PVC; Reloader
+  # restarts the pod when this changes.
+  configMap:
+    enabled: true
+    mountPath: /config/config.json
+    subPath: config.json
+    data:
+      config.json: |
+        {
+          "sourceDefaults": {
+            "playTransform": {
+              "preCompare": [
+                {
+                  "type": "match",
+                  "artists": ["/^ms\\.? rachel$/i"],
+                  "onSuccessAction": "discard",
+                  "onFailure": "continue"
+                }
+              ]
+            }
+          }
+        }
   # The image runs as 65532; fsGroup makes /config writable for it.
   securityContext:
     fsGroup: 65532
