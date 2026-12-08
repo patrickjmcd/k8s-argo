@@ -8,7 +8,7 @@ metadata:
   name: ntfy
   namespace: ntfy
 spec:
-  image: binwiederhier/ntfy:v2.38.3
+  image: binwiederhier/ntfy:v2.38.4
   port: 80
   args:
     - serve
