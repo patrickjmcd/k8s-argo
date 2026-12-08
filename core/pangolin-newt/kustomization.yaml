@@ -12,4 +12,4 @@ resources:
 images:
   - name: newt
     newName: fosrl/newt
-    newTag: 1.22.0
+    newTag: 1.22.1
