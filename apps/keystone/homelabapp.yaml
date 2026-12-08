@@ -14,7 +14,7 @@ metadata:
   name: keystone
   namespace: keystone
 spec:
-  image: ghcr.io/seearms/keystone-aio:0.1.11
+  image: ghcr.io/seearms/keystone-aio:0.1.12
   # Dashboard (web.port). Bound to 0.0.0.0 so the Traefik route reaches it.
   port: 8088
   hostNetwork: true
