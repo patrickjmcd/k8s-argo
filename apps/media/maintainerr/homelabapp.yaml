@@ -7,7 +7,7 @@ metadata:
   name: maintainerr
   namespace: media
 spec:
-  image: ghcr.io/maintainerr/maintainerr:3.33.0
+  image: ghcr.io/maintainerr/maintainerr:3.34.0
   port: 80
   containerPort: 6246
   env:
