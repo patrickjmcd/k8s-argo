@@ -7,7 +7,11 @@
 # viewer leaves. Media goes pod -> camera directly over the LAN (ICE
 # peer-reflexive through the node's SNAT), falling back to Pepper's TURN.
 # PEPPERCORN_EMAIL and PEPPERCORN_PASSWORD from vaults/Kubernetes/items/peppercorn
-# (scripts/create-peppercorn-item.sh). RTSP is TCP-only, so the Service's one
+# (scripts/create-peppercorn-item.sh). It also keeps an always-on control
+# connection and exposes the floodlight, siren, motion and settings to Home
+# Assistant via MQTT discovery on HA's Mosquitto add-on (192.168.1.21);
+# PEPPERCORN_MQTT_USERNAME/PASSWORD come from the same 1Password item
+# (scripts/add-peppercorn-mqtt.sh). RTSP is TCP-only, so the Service's one
 # port is enough. /status (JSON) is on :8080 inside the pod.
 apiVersion: homelab.pmcd.io/v1alpha1
 kind: HomelabApp
@@ -15,7 +19,7 @@ metadata:
   name: peppercorn
   namespace: default
 spec:
-  image: ghcr.io/patrickjmcd/peppercorn:2f84762
+  image: ghcr.io/patrickjmcd/peppercorn:2ca8105
   imagePullSecrets:
   - ghcr-registry-cred
   port: 8554
@@ -24,6 +28,7 @@ spec:
     PEPPERCORN_VENDOR: geeni
     # Backyard Floodlight; `peppercorn -list` prints the account's devices.
     PEPPERCORN_CAMERA: 95415568-55d1-429c-9eb4-3a68d42c595b
+    PEPPERCORN_MQTT_URL: tcp://192.168.1.21:1883
   onePassword:
     enabled: true
   resources:
