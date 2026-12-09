@@ -1,0 +1,43 @@
+# move-server (github.com/patrickjmcd/move-server) -- LAN-only stand-in for
+# Pepper's cloud "Move" backend, so the Merkury backyard camera and peppercorn
+# can work without the cloud. Device side: an MQTT client of nats-move that
+# answers the camera's boot sequence on r/ and t/ topics. App side: a login
+# stub (POST /authentication/byEmail) and the /ws signaling WebSocket that
+# peppercorn uses, at http://move-server.default.svc:8080 in-cluster.
+# Phase 1 is control only (settings, siren/snapshot commands, events); video
+# calls are Phase 2. Until the camera is redirected to nats-move (its broker
+# is IP-pinned: peppercorn MOVE_SERVER_DESIGN.md section 8) no real device
+# registers here, and peppercorn still uses Pepper's cloud.
+# MOVE_AUTH_EMAIL and MOVE_AUTH_PASSWORD from vaults/Kubernetes/items/move-server
+# (scripts/create-move-server-item.sh); without them any login is accepted.
+apiVersion: homelab.pmcd.io/v1alpha1
+kind: HomelabApp
+metadata:
+  name: move-server
+  namespace: default
+spec:
+  image: ghcr.io/patrickjmcd/move-server:5988fab
+  imagePullSecrets:
+  - ghcr-registry-cred
+  port: 8080
+  env:
+    TZ: America/Chicago
+    # In-cluster Service, not the LAN LoadBalancer. The broker cert is
+    # self-signed, so verification stays off (MOVE_BROKER_INSECURE).
+    MOVE_BROKER_URL: tls://nats-move.nats-move.svc:8883
+    MOVE_BROKER_INSECURE: "true"
+    MOVE_DEVICE_NAMES: 95415568-55d1-429c-9eb4-3a68d42c595b=Backyard Floodlight
+  onePassword:
+    enabled: true
+  resources:
+    cpuRequest: 10m
+    memoryRequest: 16Mi
+    cpuLimit: 250m
+    memoryLimit: 64Mi
+  probes:
+    type: httpGet
+    path: /healthz
+    liveness:
+      enabled: true
+  route:
+    enabled: false
