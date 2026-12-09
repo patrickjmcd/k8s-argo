@@ -1,6 +1,12 @@
-# LAN IP the camera connects to (via a DNS override of its AWS IoT hostname ->
-# this address). Needs a UniFi firewall allow from the camera's network
-# (Default, 192.168.1.0/24) to 192.168.8.212:8883.
+# LAN MQTT endpoint for move-server and, once redirected, the camera. The
+# camera's broker is pinned to an IP, so a DNS override does not reach it:
+# redirecting it needs a gateway DNAT or route (see peppercorn
+# MOVE_SERVER_DESIGN.md §8). Needs a UniFi firewall allow from the camera's
+# network (Default, 192.168.1.0/24) to 192.168.8.212:8883.
+#
+# The component label keeps the nats-box pod (same name/instance labels, no
+# listener on 8883) out of the endpoints; without it about half of all
+# connections were refused.
 apiVersion: v1
 kind: Service
 metadata:
@@ -14,6 +20,7 @@ spec:
   selector:
     app.kubernetes.io/name: nats
     app.kubernetes.io/instance: nats-move
+    app.kubernetes.io/component: nats
   ports:
     - name: mqtt
       port: 8883
