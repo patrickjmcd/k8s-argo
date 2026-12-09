@@ -19,7 +19,7 @@ metadata:
   name: peppercorn
   namespace: default
 spec:
-  image: ghcr.io/patrickjmcd/peppercorn:fdf748e
+  image: ghcr.io/patrickjmcd/peppercorn:9a53e02
   imagePullSecrets:
   - ghcr-registry-cred
   port: 8554
