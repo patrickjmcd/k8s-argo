@@ -19,6 +19,7 @@ resources:
   - reedme.yaml
   - stubs.yaml
   - barista.yaml
+  - peppercorn.yaml
   - fantasy-web.yaml
   - adsb.yaml
   - hivemq.yaml

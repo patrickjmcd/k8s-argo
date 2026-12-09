@@ -1,0 +1,39 @@
+# peppercorn (github.com/patrickjmcd/peppercorn) -- bridges the Merkury
+# "Backyard Floodlight" camera (MI-CW073-199W, 192.168.1.234) to RTSP. The
+# camera has no local streams: every view is a WebRTC call set up through
+# Pepper's cloud ("Move" signaling). peppercorn logs in, places the call when
+# an RTSP client starts watching (go2rtc stream backyard_floodlight), and
+# forwards H.264 + G.711 without transcoding; it hangs up 30s after the last
+# viewer leaves. Media goes pod -> camera directly over the LAN (ICE
+# peer-reflexive through the node's SNAT), falling back to Pepper's TURN.
+# PEPPERCORN_EMAIL and PEPPERCORN_PASSWORD from vaults/Kubernetes/items/peppercorn
+# (scripts/create-peppercorn-item.sh). RTSP is TCP-only, so the Service's one
+# port is enough. /status (JSON) is on :8080 inside the pod.
+apiVersion: homelab.pmcd.io/v1alpha1
+kind: HomelabApp
+metadata:
+  name: peppercorn
+  namespace: default
+spec:
+  image: ghcr.io/patrickjmcd/peppercorn:2f84762
+  imagePullSecrets:
+  - ghcr-registry-cred
+  port: 8554
+  env:
+    TZ: America/Chicago
+    PEPPERCORN_VENDOR: geeni
+    # Backyard Floodlight; `peppercorn -list` prints the account's devices.
+    PEPPERCORN_CAMERA: 95415568-55d1-429c-9eb4-3a68d42c595b
+  onePassword:
+    enabled: true
+  resources:
+    cpuRequest: 10m
+    memoryRequest: 32Mi
+    cpuLimit: 500m
+    memoryLimit: 128Mi
+  probes:
+    type: tcpSocket
+    liveness:
+      enabled: true
+  route:
+    enabled: false

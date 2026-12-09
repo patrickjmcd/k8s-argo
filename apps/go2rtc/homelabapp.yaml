@@ -60,6 +60,8 @@ spec:
       front_yard: ffmpeg:$FRONT_YARD_RTSP_URL#video=copy#audio=copy
       doorbell: ffmpeg:$DOORBELL_RTSP_URL#video=copy#audio=copy
       scotties_bedroom: ffmpeg:$SCOTTIES_BEDROOM_RTSP_URL#video=copy#audio=copy
+      # Merkury camera via peppercorn (WebRTC-only camera; see apps/peppercorn).
+      backyard_floodlight: rtsp://peppercorn.default.svc.cluster.local:8554/backyard_floodlight
     EOF
     mkdir -p /tmp/static
     cat > /tmp/static/video-rtc.js.b64 <<'B64EOF'
