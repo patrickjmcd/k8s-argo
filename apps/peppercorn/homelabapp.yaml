@@ -1,51 +1,66 @@
 # peppercorn (github.com/patrickjmcd/peppercorn) -- bridges the Merkury
-# "Backyard Floodlight" camera (MI-CW073-199W, 192.168.1.234) to RTSP. The
-# camera has no local streams: every view is a WebRTC call set up through
-# Pepper's cloud ("Move" signaling). peppercorn logs in, places the call when
-# an RTSP client starts watching (go2rtc stream backyard_floodlight), and
-# forwards H.264 + G.711 without transcoding; it hangs up 30s after the last
-# viewer leaves. Media goes pod -> camera directly over the LAN (ICE
-# peer-reflexive through the node's SNAT), falling back to Pepper's TURN.
-# PEPPERCORN_EMAIL and PEPPERCORN_PASSWORD from vaults/Kubernetes/items/peppercorn
-# (scripts/create-peppercorn-item.sh). It also keeps an always-on control
-# connection and exposes the floodlight, siren, motion and settings to Home
-# Assistant via MQTT discovery on HA's Mosquitto add-on (192.168.1.21);
-# PEPPERCORN_MQTT_USERNAME/PASSWORD come from the same 1Password item
-# (scripts/add-peppercorn-mqtt.sh). RTSP is TCP-only, so the Service's one
-# port is enough. /status (JSON) is on :8080 inside the pod.
+# cameras (today the "Backyard Floodlight", MI-CW073-199W) to RTSP, with no
+# dependency on Pepper's cloud. It runs its own Move server (formerly the
+# separate move-server app): an MQTT client of nats-move that answers the
+# cameras in place of Pepper's backend. The cameras reach nats-move through
+# a DNAT rule on the gateway (their broker is IP-pinned: peppercorn
+# MOVE_SERVER_DESIGN.md section 8). Registered cameras are kept on a
+# Longhorn volume, so a restart keeps them.
+#
+# Each camera's stream is a WebRTC call that peppercorn places when an RTSP
+# client starts watching (go2rtc stream backyard_floodlight) and hangs up
+# 30s after the last viewer leaves; H.264 + G.711 are forwarded without
+# transcoding, and media goes pod <-> camera directly over the LAN. With one
+# camera the stream answers at any path; with several, at each camera's
+# address and name slug (see the startup log). Every registered camera is
+# served; a newly added one after a restart.
+#
+# It also exposes each camera's floodlight, siren, motion and settings to
+# Home Assistant via MQTT discovery on HA's Mosquitto add-on;
+# PEPPERCORN_MQTT_USERNAME/PASSWORD come from vaults/Kubernetes/items/peppercorn
+# (scripts/add-peppercorn-mqtt.sh). That item also holds the Merkury login,
+# used only in cloud mode (unset PEPPERCORN_BROKER_URL to go back to it).
+# RTSP is TCP-only, so the Service's one port is enough. /status (JSON) is
+# on :8080 inside the pod.
 apiVersion: homelab.pmcd.io/v1alpha1
 kind: HomelabApp
 metadata:
   name: peppercorn
   namespace: default
 spec:
-  image: ghcr.io/patrickjmcd/peppercorn:18cd757
+  image: ghcr.io/patrickjmcd/peppercorn:ce0a4de
   imagePullSecrets:
   - ghcr-registry-cred
   port: 8554
   env:
     TZ: America/Chicago
     PEPPERCORN_VENDOR: geeni
-    # Backyard Floodlight; `peppercorn -list` prints the account's devices.
-    PEPPERCORN_CAMERA: 95415568-55d1-429c-9eb4-3a68d42c595b
     PEPPERCORN_MQTT_URL: tcp://192.168.1.21:1883
-    # Offline mode: talk to move-server (apps/move-server) instead of Pepper's
-    # cloud, with the move-server login from peppercorn-move-login (loaded
-    # after peppercorn-1pw, so it overrides the Merkury login). The camera
-    # must be redirected to nats-move at the gateway. Video calls are
-    # relayed by move-server (phase 2); media stays pod <-> camera on the LAN.
-    # To go back to the cloud, remove these two URLs and envFromSecrets.
-    PEPPERCORN_AUTH_URL: http://move-server.default.svc:8080/authentication/byEmail
-    PEPPERCORN_WS_URL: ws://move-server.default.svc:8080/ws
-  envFromSecrets:
-  - peppercorn-move-login
+    # Local mode. In-cluster Service, not the LAN LoadBalancer; its cert is
+    # verified against nats-move's local CA (broker-ca.yaml).
+    PEPPERCORN_BROKER_URL: tls://nats-move.nats-move.svc:8883
+    PEPPERCORN_BROKER_CA: /etc/nats-move/ca.crt
+    PEPPERCORN_STATE_FILE: /data/state.json
+    PEPPERCORN_DEVICE_NAMES: 95415568-55d1-429c-9eb4-3a68d42c595b=Backyard Floodlight
   onePassword:
     enabled: true
+  persistence:
+    claimName: longhorn-move-server-data
+    mountPath: /data
+  securityContext:
+    fsGroup: 65532 # distroless nonroot
+  extraVolumes:
+  - name: broker-ca
+    configMap: peppercorn-broker-ca
+  extraVolumeMounts:
+  - name: broker-ca
+    mountPath: /etc/nats-move
+    readOnly: true
   resources:
     cpuRequest: 10m
-    memoryRequest: 32Mi
+    memoryRequest: 48Mi
     cpuLimit: 500m
-    memoryLimit: 128Mi
+    memoryLimit: 160Mi
   probes:
     type: tcpSocket
     liveness:

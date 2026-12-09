@@ -20,7 +20,6 @@ resources:
   - reedme.yaml
   - stubs.yaml
   - barista.yaml
-  - move-server.yaml
   - peppercorn.yaml
   - fantasy-web.yaml
   - adsb.yaml

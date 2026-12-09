@@ -1,5 +1,6 @@
-# move-server's device registry (MOVE_STATE_FILE), so a restart keeps the
-# camera registered.
+# peppercorn's Move server device registry (PEPPERCORN_STATE_FILE), so a
+# restart keeps the cameras registered. Named from when it belonged to the
+# separate move-server app; kept so the existing data stays.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

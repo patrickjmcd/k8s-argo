@@ -1,12 +1,12 @@
 # Public cert of nats-move's local CA (apps/nats-move/certificate.yaml,
-# Certificate nats-move-ca, valid to 2036-12-06). move-server verifies the
+# Certificate nats-move-ca, valid to 2036-12-06). peppercorn verifies the
 # broker against it. Not a secret: the CA's private key stays in the
 # nats-move-ca Secret. If that CA is ever reissued, replace this with:
 #   kubectl -n nats-move get secret nats-move-ca -o jsonpath='{.data.ca\.crt}' | base64 -d
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: move-server-broker-ca
+  name: peppercorn-broker-ca
   namespace: default
 data:
   ca.crt: |
