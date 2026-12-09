@@ -24,7 +24,7 @@ spec:
           command: ["sh", "-c"]
           args:
             - >-
-              mosquitto_sub -h nats-move-mqtt.nats-move.svc -p 8883
+              mosquitto_sub -h nats-move-mqtt.nats-move.svc -p 8883 -i mqtt-observe
               --cafile /certs/ca.crt --insecure
               -t '#' -t '$aws/#' -v
           volumeMounts:
