@@ -3,11 +3,11 @@
 # can work without the cloud. Device side: an MQTT client of nats-move that
 # answers the camera's boot sequence on r/ and t/ topics. App side: a login
 # stub (POST /authentication/byEmail) and the /ws signaling WebSocket that
-# peppercorn uses, at http://move-server.default.svc:8080 in-cluster.
-# Phase 1 is control only (settings, siren/snapshot commands, events); video
-# calls are Phase 2. Until the camera is redirected to nats-move (its broker
-# is IP-pinned: peppercorn MOVE_SERVER_DESIGN.md section 8) no real device
-# registers here, and peppercorn still uses Pepper's cloud.
+# peppercorn uses, at http://move-server.default.svc:8080 in-cluster. Video
+# calls are relayed between peppercorn and the camera (media goes direct).
+# The camera reaches nats-move through a DNAT rule on the gateway (its broker
+# is IP-pinned: peppercorn MOVE_SERVER_DESIGN.md section 8). The device
+# registry is kept on a Longhorn volume, so a restart keeps the camera.
 # MOVE_AUTH_EMAIL and MOVE_AUTH_PASSWORD from vaults/Kubernetes/items/move-server
 # (scripts/create-move-server-item.sh); without them any login is accepted.
 apiVersion: homelab.pmcd.io/v1alpha1
@@ -16,7 +16,7 @@ metadata:
   name: move-server
   namespace: default
 spec:
-  image: ghcr.io/patrickjmcd/move-server:5a4ad3a
+  image: ghcr.io/patrickjmcd/move-server:5c9a156
   imagePullSecrets:
   - ghcr-registry-cred
   port: 8080
@@ -27,8 +27,14 @@ spec:
     MOVE_BROKER_URL: tls://nats-move.nats-move.svc:8883
     MOVE_BROKER_INSECURE: "true"
     MOVE_DEVICE_NAMES: 95415568-55d1-429c-9eb4-3a68d42c595b=Backyard Floodlight
+    MOVE_STATE_FILE: /data/state.json
   onePassword:
     enabled: true
+  persistence:
+    claimName: longhorn-move-server-data
+    mountPath: /data
+  securityContext:
+    fsGroup: 65532 # distroless nonroot
   resources:
     cpuRequest: 10m
     memoryRequest: 16Mi

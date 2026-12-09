@@ -1,6 +1,10 @@
-# Self-signed server cert for the MQTT TLS listener. The camera does NOT verify
-# the broker's server cert (move-c-client sets enableServerCertAuth=0), so a
-# self-signed cert is fine and no private key ever lands in git.
+# TLS for the MQTT listener. The camera does NOT verify the broker's cert
+# (move-c-client sets enableServerCertAuth=0), but move-server does: the
+# server cert is issued by a long-lived local CA (nats-move-ca, 10 years),
+# and the CA's public cert is copied into apps/move-server/broker-ca.yaml.
+# The server cert can then renew on its own (the nats chart's reloader picks
+# it up) without move-server's trust root changing. No private key lands in
+# git.
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
@@ -12,17 +16,43 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
+  name: nats-move-ca
+  namespace: nats-move
+spec:
+  isCA: true
+  commonName: nats-move-ca
+  secretName: nats-move-ca
+  duration: 87600h # 10 years; renewing it means updating broker-ca.yaml
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: nats-move-selfsigned
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: nats-move-ca
+  namespace: nats-move
+spec:
+  ca:
+    secretName: nats-move-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
   name: nats-move-tls
   namespace: nats-move
 spec:
   secretName: nats-move-tls
   issuerRef:
-    name: nats-move-selfsigned
+    name: nats-move-ca
     kind: Issuer
   commonName: nats-move-mqtt
   dnsNames:
     - nats-move-mqtt
-    # The camera reaches this via a DNS override of its AWS IoT hostname; the
-    # cert's names don't matter because the camera doesn't check them.
+    # move-server connects to the in-cluster Service and verifies this name.
+    - nats-move.nats-move.svc
   ipAddresses:
     - 192.168.8.212
