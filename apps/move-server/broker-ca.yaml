@@ -1,0 +1,22 @@
+# Public cert of nats-move's local CA (apps/nats-move/certificate.yaml,
+# Certificate nats-move-ca, valid to 2036-12-06). move-server verifies the
+# broker against it. Not a secret: the CA's private key stays in the
+# nats-move-ca Secret. If that CA is ever reissued, replace this with:
+#   kubectl -n nats-move get secret nats-move-ca -o jsonpath='{.data.ca\.crt}' | base64 -d
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: move-server-broker-ca
+  namespace: default
+data:
+  ca.crt: |
+    -----BEGIN CERTIFICATE-----
+    MIIBcTCCARigAwIBAgIUcifASu6gBODAJdnZ7EaKjP2HahMwCgYIKoZIzj0EAwIw
+    FzEVMBMGA1UEAxMMbmF0cy1tb3ZlLWNhMB4XDTI2MTIwOTIwMjM1OFoXDTM2MTIw
+    NjIwMjM1OFowFzEVMBMGA1UEAxMMbmF0cy1tb3ZlLWNhMFkwEwYHKoZIzj0CAQYI
+    KoZIzj0DAQcDQgAEf8aNN7LoBBVlLzbYALIEQHlHinDV8ex8wPk8cE8h65F/IPcy
+    nrxRWWwtI50hxRxObEB+3nwNYbmzWVgmMfidYaNCMEAwDgYDVR0PAQH/BAQDAgKk
+    MA8GA1UdEwEB/wQFMAMBAf8wHQYDVR0OBBYEFGw5hXPxwb4yB+T2nba7rmOVuohj
+    MAoGCCqGSM49BAMCA0cAMEQCIHEOVV8GuWMoWvwOJNb13fcO/w8femmu4iOgVxTc
+    kMaOAiBGqw0so6wM8ZgQqq+fyeMhUnNTkyJtTU0MMjTftULD+g==
+    -----END CERTIFICATE-----

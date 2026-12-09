@@ -22,10 +22,11 @@ spec:
   port: 8080
   env:
     TZ: America/Chicago
-    # In-cluster Service, not the LAN LoadBalancer. The broker cert is
-    # self-signed, so verification stays off (MOVE_BROKER_INSECURE).
+    # In-cluster Service, not the LAN LoadBalancer; its cert is verified
+    # against nats-move's local CA (broker-ca.yaml).
     MOVE_BROKER_URL: tls://nats-move.nats-move.svc:8883
-    MOVE_BROKER_INSECURE: "true"
+    MOVE_BROKER_CA: /etc/nats-move/ca.crt
+    MOVE_BROKER_INSECURE: "false"
     MOVE_DEVICE_NAMES: 95415568-55d1-429c-9eb4-3a68d42c595b=Backyard Floodlight
     MOVE_STATE_FILE: /data/state.json
   onePassword:
@@ -35,6 +36,13 @@ spec:
     mountPath: /data
   securityContext:
     fsGroup: 65532 # distroless nonroot
+  extraVolumes:
+  - name: broker-ca
+    configMap: move-server-broker-ca
+  extraVolumeMounts:
+  - name: broker-ca
+    mountPath: /etc/nats-move
+    readOnly: true
   resources:
     cpuRequest: 10m
     memoryRequest: 16Mi
