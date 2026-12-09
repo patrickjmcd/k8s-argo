@@ -1,0 +1,11 @@
+# The move-server login as PEPPERCORN_EMAIL / PEPPERCORN_PASSWORD, loaded by
+# the HomelabApp after peppercorn's own (Merkury) login so these values win
+# while peppercorn points at move-server. Created by
+# scripts/create-peppercorn-move-login.sh.
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: peppercorn-move-login
+  namespace: default
+spec:
+  itemPath: "vaults/Kubernetes/items/peppercorn-move-login"
