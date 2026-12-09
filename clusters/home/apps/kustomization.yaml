@@ -10,6 +10,7 @@ resources:
   - tronbyt-server.yaml
   - glance.yaml
   - go2rtc.yaml
+  - go2rtc-backyard.yaml
   - homebox-companion.yaml
   - nut-exporter.yaml
   - pihole-exporter.yaml

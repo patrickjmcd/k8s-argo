@@ -1,0 +1,52 @@
+# go2rtc-backyard -- a single-stream go2rtc whose ONVIF server lets UniFi
+# Protect adopt the Merkury "Backyard Floodlight" camera (via peppercorn) as
+# a third-party ONVIF camera. Protect treats each ONVIF server as one camera
+# and identifies it by IP, so this is a separate instance from apps/go2rtc
+# (which serves every camera as profiles of one device) with its own LAN IP,
+# 192.168.8.211 (extra-objects.yaml): ONVIF on port 80 (go2rtc's API port,
+# /onvif/device_service), RTSP on 8554.
+#
+# Add it in Protect by IP (192.168.8.211, port 80); go2rtc doesn't answer
+# WS-Discovery. No auth is configured, so any username/password works.
+# Protect records continuously, which keeps peppercorn's call to the camera
+# up all the time (it is otherwise on-demand). Video only: no ONVIF motion
+# events. Roll back by removing this app.
+apiVersion: homelab.pmcd.io/v1alpha1
+kind: HomelabApp
+metadata:
+  name: go2rtc-backyard
+  namespace: default
+spec:
+  image: alexxit/go2rtc:1.10.0
+  port: 1984
+  resources:
+    cpuRequest: 10m
+    memoryRequest: 32Mi
+    cpuLimit: 500m
+    memoryLimit: 128Mi
+  probes:
+    readiness:
+      initialDelaySeconds: 5
+    liveness:
+      enabled: true
+      initialDelaySeconds: 15
+      timeoutSeconds: 1
+      failureThreshold: 3
+  route:
+    enabled: false
+  configMap:
+    enabled: true
+    mountPath: /config/go2rtc.yaml
+    subPath: go2rtc.yaml
+    data:
+      go2rtc.yaml: |
+        log:
+          level: info
+        api:
+          listen: ":1984"
+        rtsp:
+          listen: ":8554"
+        webrtc:
+          listen: ""
+        streams:
+          backyard_floodlight: rtsp://peppercorn.default.svc.cluster.local:8554/backyard_floodlight
