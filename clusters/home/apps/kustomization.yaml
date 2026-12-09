@@ -47,6 +47,8 @@ resources:
   - pihole.yaml
   - nats.yaml
   - nats-extras.yaml
+  - nats-move.yaml
+  - nats-move-extras.yaml
   - immich.yaml
   - immich-extras.yaml
   - gitea.yaml

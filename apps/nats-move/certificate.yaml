@@ -1,0 +1,28 @@
+# Self-signed server cert for the MQTT TLS listener. The camera does NOT verify
+# the broker's server cert (move-c-client sets enableServerCertAuth=0), so a
+# self-signed cert is fine and no private key ever lands in git.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: nats-move-selfsigned
+  namespace: nats-move
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: nats-move-tls
+  namespace: nats-move
+spec:
+  secretName: nats-move-tls
+  issuerRef:
+    name: nats-move-selfsigned
+    kind: Issuer
+  commonName: nats-move-mqtt
+  dnsNames:
+    - nats-move-mqtt
+    # The camera reaches this via a DNS override of its AWS IoT hostname; the
+    # cert's names don't matter because the camera doesn't check them.
+  ipAddresses:
+    - 192.168.8.212

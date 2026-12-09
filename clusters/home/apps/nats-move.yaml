@@ -1,0 +1,49 @@
+# Dedicated single-node NATS whose sole job is to be an MQTT broker for the
+# Merkury camera (a stand-in for AWS IoT Core), isolated from the ADS-B NATS so
+# the external camera never touches the main bus. Phase 0 = OBSERVE: TLS on,
+# client-cert NOT required (verify:false), so we can confirm the camera
+# connects and log exactly what topics/shadows it uses before building the
+# move-server. Tighten to verify:true + Amazon Root CA once the cert chain is
+# confirmed. Reuses the 'nats' HelmRepository from clusters/home/apps/nats.yaml.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: nats-move
+  namespace: flux-system
+spec:
+  interval: 30m
+  releaseName: nats-move
+  targetNamespace: nats-move
+  storageNamespace: nats-move
+  chart:
+    spec:
+      chart: nats
+      version: 2.15.3
+      sourceRef:
+        kind: HelmRepository
+        name: nats
+  install:
+    createNamespace: true
+  values:
+    config:
+      cluster:
+        enabled: false
+      # MQTT requires JetStream for session/retained/QoS state.
+      jetstream:
+        enabled: true
+        fileStore:
+          pvc:
+            enabled: true
+            size: 1Gi
+            storageClassName: longhorn
+      mqtt:
+        enabled: true
+        port: 8883
+        tls:
+          enabled: true
+          secretName: nats-move-tls
+          merge:
+            # Phase 0: observe only. Do not require a client cert yet.
+            verify: false
+      monitor:
+        enabled: true

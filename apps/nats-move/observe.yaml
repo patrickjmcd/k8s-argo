@@ -1,0 +1,37 @@
+# Phase 0 topic logger: subscribes to everything and prints topic + payload to
+# stdout, so `kubectl logs` shows exactly what the camera publishes once it is
+# redirected here. Remove this once the move-server exists.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mqtt-observe
+  namespace: nats-move
+  labels:
+    app.kubernetes.io/name: mqtt-observe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mqtt-observe
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mqtt-observe
+    spec:
+      containers:
+        - name: sub
+          image: eclipse-mosquitto:2
+          command: ["sh", "-c"]
+          args:
+            - >-
+              mosquitto_sub -h nats-move-mqtt.nats-move.svc -p 8883
+              --cafile /certs/ca.crt --insecure
+              -t '#' -t '$aws/#' -v
+          volumeMounts:
+            - name: tls
+              mountPath: /certs
+              readOnly: true
+      volumes:
+        - name: tls
+          secret:
+            secretName: nats-move-tls
