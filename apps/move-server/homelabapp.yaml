@@ -16,7 +16,7 @@ metadata:
   name: move-server
   namespace: default
 spec:
-  image: ghcr.io/patrickjmcd/move-server:c004336
+  image: ghcr.io/patrickjmcd/move-server:5a4ad3a
   imagePullSecrets:
   - ghcr-registry-cred
   port: 8080

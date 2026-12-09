@@ -32,9 +32,9 @@ spec:
     # Offline mode: talk to move-server (apps/move-server) instead of Pepper's
     # cloud, with the move-server login from peppercorn-move-login (loaded
     # after peppercorn-1pw, so it overrides the Merkury login). The camera
-    # must be redirected to nats-move at the gateway. Video calls need
-    # move-server phase 2; until then only controls and events work. To go
-    # back to the cloud, remove these two URLs and envFromSecrets.
+    # must be redirected to nats-move at the gateway. Video calls are
+    # relayed by move-server (phase 2); media stays pod <-> camera on the LAN.
+    # To go back to the cloud, remove these two URLs and envFromSecrets.
     PEPPERCORN_AUTH_URL: http://move-server.default.svc:8080/authentication/byEmail
     PEPPERCORN_WS_URL: ws://move-server.default.svc:8080/ws
   envFromSecrets:
