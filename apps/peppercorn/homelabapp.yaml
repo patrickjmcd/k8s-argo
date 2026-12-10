@@ -28,7 +28,7 @@ metadata:
   name: peppercorn
   namespace: default
 spec:
-  image: ghcr.io/patrickjmcd/peppercorn:3ac491a
+  image: ghcr.io/patrickjmcd/peppercorn:77b3e92
   imagePullSecrets:
   - ghcr-registry-cred
   port: 8554
@@ -42,6 +42,7 @@ spec:
     PEPPERCORN_BROKER_CA: /etc/nats-move/ca.crt
     PEPPERCORN_STATE_FILE: /data/state.json
     PEPPERCORN_DEVICE_NAMES: 95415568-55d1-429c-9eb4-3a68d42c595b=Backyard Floodlight
+    PEPPERCORN_TALK: "true"
   onePassword:
     enabled: true
   persistence:
