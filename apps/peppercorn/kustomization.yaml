@@ -4,3 +4,4 @@ resources:
   - homelabapp.yaml
   - pvc.yaml
   - broker-ca.yaml
+  - talk-service.yaml

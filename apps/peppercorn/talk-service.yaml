@@ -1,0 +1,19 @@
+# peppercorn's HTTP port (:8080): POST /talk plays audio on the camera's
+# speaker (PEPPERCORN_TALK), /status and /healthz. The HomelabApp Service
+# only carries RTSP (:8554). go2rtc's backyard_floodlight backchannel
+# (apps/go2rtc) streams to it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: peppercorn-talk
+  namespace: default
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: peppercorn
+    app.kubernetes.io/instance: peppercorn
+  ports:
+    - name: http-talk
+      port: 8080
+      targetPort: 8080
+      protocol: TCP

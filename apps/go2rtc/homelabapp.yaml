@@ -61,7 +61,13 @@ spec:
       doorbell: ffmpeg:$DOORBELL_RTSP_URL#video=copy#audio=copy
       scotties_bedroom: ffmpeg:$SCOTTIES_BEDROOM_RTSP_URL#video=copy#audio=copy
       # Merkury camera via peppercorn (WebRTC-only camera; see apps/peppercorn).
-      backyard_floodlight: rtsp://peppercorn.default.svc.cluster.local:8554/backyard_floodlight
+      # The exec source is the two-way audio backchannel: go2rtc pipes
+      # what a viewer says (browser mic, HA push-to-talk/TTS) into ffmpeg's
+      # stdin as A-law, and ffmpeg streams it to peppercorn's /talk, which
+      # plays it on the camera's speaker.
+      backyard_floodlight:
+        - rtsp://peppercorn.default.svc.cluster.local:8554/backyard_floodlight
+        - exec:ffmpeg -hide_banner -loglevel error -f alaw -ar 8000 -ac 1 -i - -c:a copy -f alaw -method POST http://peppercorn-talk.default.svc.cluster.local:8080/talk?codec=pcma#backchannel=1
     EOF
     mkdir -p /tmp/static
     cat > /tmp/static/video-rtc.js.b64 <<'B64EOF'
