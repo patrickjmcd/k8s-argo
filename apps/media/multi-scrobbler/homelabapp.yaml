@@ -11,7 +11,7 @@ metadata:
   name: multi-scrobbler
   namespace: media
 spec:
-  image: foxxmd/multi-scrobbler:0.21.6
+  image: foxxmd/multi-scrobbler:0.21.7
   port: 80
   containerPort: 9078
   env:
