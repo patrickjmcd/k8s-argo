@@ -120,7 +120,9 @@ spec:
           # and every guide went empty. Restart the pod when beat is gone.
           livenessProbe:
             exec:
-              command: ["pgrep", "-f", "celery -A dispatcharr beat"]
+              # Match "dispatcharr beat", not "celery -A dispatcharr beat": since
+              # 0.34 the entrypoint runs "celery --quiet -A dispatcharr beat".
+              command: ["pgrep", "-f", "dispatcharr beat"]
             initialDelaySeconds: 300
             periodSeconds: 60
             failureThreshold: 3
