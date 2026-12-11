@@ -36,22 +36,23 @@ spec:
             value: "postgresql://pocketid@shared-postgres-rw.postgres.svc.cluster.local:5432/pocketid"
           - name: FILE_BACKEND
             value: database
-          - name: KEYS_STORAGE
-            value: database
-          - name: DB_PROVIDER
-            value: postgres
+          # v3 dropped KEYS_STORAGE (signing keys always live in the database) and
+          # DB_PROVIDER (inferred from the postgresql:// URL).
           - name: ANALYTICS_DISABLED
             value: "true"
-
-
-
+          volumeMounts:
+            # v3 downloads its database upgrade tool (and the GeoLite DB) into
+            # /app/cache and executes it from there; must be writable + exec.
+            - name: cache
+              mountPath: /app/cache
           ports:
             - containerPort: 1411
               name: http
               protocol: TCP
           resources:
             limits:
-              cpu: 100m
+              # runaway guard only; the one-off v3 upgrade tool would crawl at 100m
+              cpu: 500m
               memory: 256Mi
             requests:
               cpu: 15m
@@ -63,3 +64,7 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 10
             failureThreshold: 3
+      volumes:
+        - name: cache
+          emptyDir:
+            sizeLimit: 512Mi
