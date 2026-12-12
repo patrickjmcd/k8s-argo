@@ -1,0 +1,77 @@
+#!/bin/bash
+# net-watchdog: recover a node whose Ethernet link or gateway goes away.
+#
+# Every INTERVAL seconds, check that IFACE has carrier and can ping GW.
+#  - Unhealthy for BOUNCE_AFTER s: bounce the interface (again every
+#    REBOUNCE_EVERY s while it stays unhealthy).
+#  - Unhealthy for REBOOT_AFTER s AND the link itself is down or has no
+#    IPv4 address: reboot, at most once per REBOOT_MIN_GAP s.
+# A gateway that is down while the link is fine (router reboot) only gets
+# bounces, never reboots, so a router outage can't reboot the cluster.
+# Settings can be overridden in /etc/default/net-watchdog. DRY_RUN=1 logs
+# actions without taking them.
+: "${IFACE:=eth0}"
+: "${GW:=}"
+: "${INTERVAL:=15}"
+: "${BOOT_GRACE:=180}"
+: "${BOUNCE_AFTER:=120}"
+: "${REBOUNCE_EVERY:=600}"
+: "${REBOOT_AFTER:=420}"
+: "${REBOOT_MIN_GAP:=3600}"
+: "${DRY_RUN:=0}"
+[ -r /etc/default/net-watchdog ] && . /etc/default/net-watchdog
+STATE=/var/lib/net-watchdog
+mkdir -p "$STATE"
+
+log() { echo "$*"; }
+carrier() { [ "$(cat /sys/class/net/$IFACE/carrier 2>/dev/null)" = 1 ]; }
+has_ip() { ip -4 -o addr show dev "$IFACE" scope global | grep -q inet; }
+gateway() { [ -n "$GW" ] && echo "$GW" || ip route show default dev "$IFACE" | awk '{print $3; exit}'; }
+healthy() {
+  carrier && has_ip || return 1
+  local gw; gw=$(gateway); [ -n "$gw" ] || return 1
+  ping -c1 -W2 -I "$IFACE" "$gw" >/dev/null 2>&1 || ping -c1 -W2 -I "$IFACE" "$gw" >/dev/null 2>&1
+}
+status() { echo "carrier=$(cat /sys/class/net/$IFACE/carrier 2>/dev/null || echo ?) ip=$(has_ip && echo yes || echo no) gw=$(gateway)"; }
+act() { if [ "$DRY_RUN" = 1 ]; then log "DRY_RUN: would $*"; else "$@"; fi; }
+
+bounce() {
+  log "bouncing $IFACE ($(status))"
+  act ip link set "$IFACE" down; sleep 3
+  act ip link set "$IFACE" up
+  act nmcli device connect "$IFACE"
+}
+do_reboot() {
+  log "rebooting: $IFACE unhealthy for ${1}s ($(status))"
+  [ "$DRY_RUN" = 1 ] && { log "DRY_RUN: would reboot"; return; }
+  date +%s > "$STATE/last-reboot"; sync
+  systemctl reboot --force &
+  # Hung NFS/SMB mounts can stall even a forced reboot; fall back hard.
+  sleep 120; echo 1 > /proc/sys/kernel/sysrq; echo b > /proc/sysrq-trigger
+}
+
+up=$(cut -d. -f1 /proc/uptime)
+[ "$up" -lt "$BOOT_GRACE" ] && sleep $((BOOT_GRACE - up))
+log "watching $IFACE ($(status)); bounce after ${BOUNCE_AFTER}s, reboot after ${REBOOT_AFTER}s$([ "$DRY_RUN" = 1 ] && echo " (dry run)")"
+
+bad_since=0; last_bounce=0
+while :; do
+  now=$(date +%s)
+  if healthy; then
+    [ "$bad_since" -ne 0 ] && log "recovered after $((now - bad_since))s"
+    bad_since=0; last_bounce=0
+  else
+    [ "$bad_since" -eq 0 ] && { bad_since=$now; log "unhealthy: $(status)"; }
+    down=$((now - bad_since))
+    if [ "$down" -ge "$REBOOT_AFTER" ] && ! { carrier && has_ip; }; then
+      last=$(cat "$STATE/last-reboot" 2>/dev/null || echo 0)
+      if [ $((now - last)) -ge "$REBOOT_MIN_GAP" ]; then do_reboot "$down"
+      elif [ $((now - last_bounce)) -ge "$REBOUNCE_EVERY" ]; then
+        log "last watchdog reboot was $((now - last))s ago; bouncing instead"; bounce; last_bounce=$now
+      fi
+    elif [ "$down" -ge "$BOUNCE_AFTER" ] && [ $((now - last_bounce)) -ge "$REBOUNCE_EVERY" ]; then
+      bounce; last_bounce=$now
+    fi
+  fi
+  sleep "$INTERVAL"
+done
