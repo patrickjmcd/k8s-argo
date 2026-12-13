@@ -50,28 +50,9 @@ spec:
 
   enableSuperuserAccess: true
 
-  postgresql:
-    pg_hba:
-      - host all mealie all trust
-      - host all radarr all trust
-      - host all sonarr all trust
-      - host all prowlarr all trust
-      - host all lidarr all trust
-      - host all pocketid all trust
-      - host all outline all trust
-      - host all reedme all trust
-      - host all n8n all trust
-      - host all homebox all trust
-      - host all dispatcharr all trust
-      - host all romm all trust
-      - host all spoolman all trust
-      - host all gitea all trust
-      - host all stubs all trust
-      - host all barista all trust
-      - host all sportarr all trust
-      - host all silo all trust
-      - host all seerr all trust
-      - host all backup all trust
+  # No pg_hba overrides: every app role logs in with its password
+  # (managed.roles passwordSecret, pg-<role> from 1Password) through CNPG's
+  # default scram-sha-256 rule.
 
   # Archive WAL and take base backups to B2 (objectstore-b2.yaml).
   plugins:

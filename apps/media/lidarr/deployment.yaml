@@ -65,8 +65,6 @@ spec:
               value: lidarr-main
             - name: LIDARR__POSTGRES__LOGDB
               value: lidarr-logs
-            - name: LIDARR__POSTGRES__PASSWORD
-              value: ""
           image: lidarr
           imagePullPolicy: IfNotPresent
           ports:
