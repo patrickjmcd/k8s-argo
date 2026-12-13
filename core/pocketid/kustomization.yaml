@@ -13,4 +13,4 @@ resources:
 images:
   - name: pocketid
     newName: ghcr.io/pocket-id/pocket-id
-    newTag: v3.0.0
+    newTag: v3.1.0
