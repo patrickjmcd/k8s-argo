@@ -50,6 +50,11 @@ spec:
               value: gitea
             - name: GITEA__database__USER
               value: gitea
+            - name: GITEA__database__PASSWD
+              valueFrom:
+                secretKeyRef:
+                  name: pg-gitea
+                  key: GITEA__database__PASSWD
             - name: GITEA__database__SSL_MODE
               value: disable
             - name: GITEA__server__DOMAIN

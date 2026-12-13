@@ -17,12 +17,13 @@ spec:
   - ghcr-registry-cred
   port: 80
   containerPort: 8080
+  envFromSecrets:
+    - pg-stubs
   env:
     TZ: America/Chicago
     LOG_LEVEL: info
     PUBLIC_URL: https://showmeyourstubs.com
     OIDC_ISSUER: https://auth.pmcd.dev
-    DATABASE_URL: postgres://stubs@shared-postgres-rw.postgres.svc.cluster.local:5432/stubs?sslmode=disable
   # OIDC_CLIENT_ID and OIDC_CLIENT_SECRET from vaults/Kubernetes/items/stubs,
   # plus optional SETLISTFM_API_KEY (setlists and "where did they play")
   # and SMTP_HOST/SMTP_PORT/SMTP_USERNAME/SMTP_PASSWORD/SMTP_FROM for

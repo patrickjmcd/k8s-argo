@@ -11,6 +11,8 @@ spec:
   image: ghcr.io/donkie/spoolman:0.27.1
   port: 80
   containerPort: 8000
+  envFromSecrets:
+    - pg-spoolman
   env:
     TZ: America/Chicago
     SPOOLMAN_DB_TYPE: postgres

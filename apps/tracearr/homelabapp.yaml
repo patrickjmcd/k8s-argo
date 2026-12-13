@@ -10,11 +10,12 @@ spec:
   image: ghcr.io/connorgallopo/tracearr:3.3.0
   port: 80
   containerPort: 3000
+  envFromSecrets:
+    - pg-tracearr
   env:
     TZ: America/Chicago
     NODE_ENV: production
     HOST: 0.0.0.0
-    DATABASE_URL: postgres://tracearr@timescale-rw.timescale.svc.cluster.local:5432/tracearr
     REDIS_URL: redis://tracearr-redis:6379
     TRUST_PROXY: "true"
     CORS_ORIGIN: https://tracearr.x.pmcd.io

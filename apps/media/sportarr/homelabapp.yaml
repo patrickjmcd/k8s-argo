@@ -20,6 +20,8 @@ spec:
   route:
     hostnames:
     - sportarr.x.pmcd.io
+  envFromSecrets:
+    - pg-sportarr
   env:
     TZ: America/Chicago
     # Entrypoint starts as root, chowns /config, then drops to PUID/PGID.

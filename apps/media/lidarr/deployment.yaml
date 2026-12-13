@@ -26,6 +26,9 @@ spec:
           envFrom:
             - secretRef:
                 name: lidarr-1pw
+            # Last, so its LIDARR__POSTGRES__PASSWORD wins.
+            - secretRef:
+                name: pg-lidarr
           env:
             - name: TZ
               value: America/Chicago

@@ -10,6 +10,7 @@ kind: Kustomization
 namespace: media
 resources:
   - 1password.secret.yaml
+  - postgres-1pw.yaml
   - storage.yaml
   - deployment.yaml
   - service.yaml

@@ -87,96 +87,134 @@ spec:
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-mealie
       - name: radarr
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-radarr
       - name: sonarr
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-sonarr
       - name: sportarr
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-sportarr
       - name: prowlarr
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-prowlarr
       - name: lidarr
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-lidarr
       - name: pocketid
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-pocketid
       - name: outline
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-outline
       - name: reedme
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-reedme
       - name: n8n
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-n8n
       - name: homebox
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-homebox
       - name: dispatcharr
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-dispatcharr
       - name: romm
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-romm
       - name: gitea
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-gitea
       - name: spoolman
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-spoolman
       - name: stubs
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-stubs
       - name: barista
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-barista
       - name: silo
         ensure: present
         login: true
         inherit: true
         connectionLimit: 20   # Silo's pool is capped at 15 (SILO_DB_MAX_CONNECTIONS)
+        passwordSecret:
+          name: pg-silo
       - name: seerr
         ensure: present
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-seerr
       - name: adsb
         ensure: present
         login: true
@@ -190,3 +228,5 @@ spec:
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-backup

@@ -24,6 +24,8 @@ spec:
       - mealie.pmcd.dev
   onePassword:
     enabled: true
+  envFromSecrets:
+    - pg-mealie
   env:
     ALLOW_SIGNUP: 'false'
     TZ: America/Chicago

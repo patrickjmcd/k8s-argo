@@ -32,6 +32,8 @@ spec:
           envFrom:
             - secretRef:
                 name: silo-1pw   # SECRET_KEY
+            - secretRef:
+                name: pg-silo    # DATABASE_URL
           env:
             - {name: TZ, value: America/Chicago}
             # Runs as root and drops to PUID; the CIFS media share is 0755, so
@@ -41,12 +43,10 @@ spec:
             - {name: PORT, value: "8080"}
             - {name: JF_PORT, value: "8096"}
             - {name: ABS_PORT, value: "13378"}
-            # Database on the shared CNPG cluster (trust auth from the pod
-            # network, like barista and stubs; core/postgres). Setting
-            # DATABASE_URL turns the image's bundled Postgres off, and the DB
-            # is backed up with the rest of shared-postgres to B2.
-            - name: DATABASE_URL
-              value: postgres://silo@shared-postgres-rw.postgres.svc.cluster.local:5432/silo?sslmode=disable
+            # Database on the shared CNPG cluster (core/postgres): DATABASE_URL,
+            # with the role's password, comes from pg-silo. Setting it turns
+            # the image's bundled Postgres off, and the DB is backed up with
+            # the rest of shared-postgres to B2.
             # shared-postgres has max_connections 100 for every app.
             - {name: SILO_DB_MAX_CONNECTIONS, value: "15"}
             # Bundled Redis stays (the image defaults it off).

@@ -1,0 +1,9 @@
+# This app's shared-postgres role password, from
+# scripts/create-postgres-role-items.sh (item postgres-lidarr).
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: pg-lidarr
+  namespace: media
+spec:
+  itemPath: vaults/Kubernetes/items/postgres-lidarr

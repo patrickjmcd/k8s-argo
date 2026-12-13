@@ -7,6 +7,7 @@ resources:
   - service.yaml
   - httproute.yaml
   - 1password.secret.yaml
+  - postgres-1pw.yaml
 
 images:
   - name: lidarr

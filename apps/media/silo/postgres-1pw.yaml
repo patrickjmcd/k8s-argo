@@ -1,0 +1,9 @@
+# This app's shared-postgres role password, from
+# scripts/create-postgres-role-items.sh (item postgres-silo).
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: pg-silo
+  namespace: media
+spec:
+  itemPath: vaults/Kubernetes/items/postgres-silo

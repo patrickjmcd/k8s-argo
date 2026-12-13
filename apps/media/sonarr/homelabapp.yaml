@@ -22,6 +22,8 @@ spec:
     - sonarr.pmcd.io
   onePassword:
     enabled: true
+  envFromSecrets:
+    - pg-sonarr
   env:
     TZ: America/Chicago
     SONARR__SERVER__PORT: '8989'

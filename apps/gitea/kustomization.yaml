@@ -4,6 +4,7 @@ namespace: gitea
 resources:
   - namespace.yaml
   - 1password.yaml
+  - postgres-1pw.yaml
   - pvc.yaml
   - deployment.yaml
   - service.yaml

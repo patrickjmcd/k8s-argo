@@ -24,13 +24,14 @@ spec:
     - romm.x.pmcd.io
   onePassword:
     enabled: true
+  envFromSecrets:
+    - pg-romm
   env:
     ROMM_DB_DRIVER: postgresql
     DB_HOST: shared-postgres-rw.postgres.svc.cluster.local
     DB_PORT: '5432'
     DB_NAME: romm
     DB_USER: romm
-    DB_PASSWD: trust-auth-unused
     SCAN_WORKERS: '4'
     WEB_SERVER_CONCURRENCY: '2'
     HASHEOUS_API_ENABLED: 'true'

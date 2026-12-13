@@ -1,0 +1,9 @@
+# This app's shared-postgres role password, from
+# scripts/create-postgres-role-items.sh (item postgres-homebox).
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: pg-homebox
+  namespace: default
+spec:
+  itemPath: vaults/Kubernetes/items/postgres-homebox

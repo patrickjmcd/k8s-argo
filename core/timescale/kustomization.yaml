@@ -10,3 +10,4 @@ resources:
   - b2-backup.yaml
   - homeassistant-1pw.yaml
   - grafana-1pw.yaml
+  - tracearr-1pw.yaml

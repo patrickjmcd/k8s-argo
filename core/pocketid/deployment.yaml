@@ -31,9 +31,9 @@ spec:
           envFrom:
             - secretRef:
                 name: pocketid-1pw
+            - secretRef:
+                name: pg-pocketid  # DB_CONNECTION_STRING
           env:
-          - name: DB_CONNECTION_STRING
-            value: "postgresql://pocketid@shared-postgres-rw.postgres.svc.cluster.local:5432/pocketid"
           - name: FILE_BACKEND
             value: database
           # v3 dropped KEYS_STORAGE (signing keys always live in the database) and

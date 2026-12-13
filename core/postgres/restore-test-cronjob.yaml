@@ -143,6 +143,11 @@ spec:
               env:
                 - name: PGUSER
                   value: backup
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: pg-backup
+                      key: password
               resources:
                 requests:
                   cpu: 200m

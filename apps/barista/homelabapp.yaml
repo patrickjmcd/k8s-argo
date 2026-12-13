@@ -22,12 +22,13 @@ spec:
   - ghcr-registry-cred
   port: 80
   containerPort: 8080
+  envFromSecrets:
+    - pg-barista
   env:
     TZ: America/Chicago
     PUBLIC_URL: https://coffee.x.pmcd.io
     OIDC_ISSUER: https://auth.pmcd.dev
     NTFY_URL: http://ntfy.ntfy.svc.cluster.local/coffee
-    DATABASE_URL: postgres://barista@shared-postgres-rw.postgres.svc.cluster.local:5432/barista?sslmode=disable
   # OIDC_CLIENT_ID, OIDC_CLIENT_SECRET and NTFY_TOKEN from
   # vaults/Kubernetes/items/barista (scripts/create-barista-item.sh), plus
   # optional ADMIN_EMAILS (comma-separated; empty = anyone PocketID lets

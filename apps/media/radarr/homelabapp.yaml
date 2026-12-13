@@ -22,6 +22,8 @@ spec:
     - radarr.pmcd.io
   onePassword:
     enabled: true
+  envFromSecrets:
+    - pg-radarr
   env:
     TZ: America/Chicago
     RADARR__SERVER__PORT: '7878'

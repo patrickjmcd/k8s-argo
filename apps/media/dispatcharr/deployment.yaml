@@ -31,11 +31,12 @@ spec:
               value: "true"
             - name: POSTGRES_HOST
               value: "shared-postgres-rw.postgres.svc.cluster.local"
-            - name: POSTGRES_PASSWORD
-              value: ""
           envFrom:
             - secretRef:
                 name: dispatcharr-1pw
+            # Last, so its POSTGRES_PASSWORD wins.
+            - secretRef:
+                name: pg-dispatcharr
           image: dispatcharr
           imagePullPolicy: IfNotPresent
           ports:

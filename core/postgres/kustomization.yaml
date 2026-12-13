@@ -5,6 +5,7 @@ resources:
   - cluster.yaml
   - databases.yaml
   - adsb-postgres-1pw.yaml
+  - role-passwords-1pw.yaml
   - backup-cronjob.yaml
   - b2-backup-1pw.yaml
   - objectstore-b2.yaml

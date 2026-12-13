@@ -1,0 +1,8 @@
+# tracearr's role password (CNPG passwordSecret); scripts/create-postgres-role-items.sh
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: pg-tracearr
+  namespace: timescale
+spec:
+  itemPath: vaults/Kubernetes/items/postgres-tracearr

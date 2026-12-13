@@ -1,0 +1,9 @@
+# This app's shared-postgres role password, from
+# scripts/create-postgres-role-items.sh (item postgres-pocketid).
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: pg-pocketid
+  namespace: pocketid
+spec:
+  itemPath: vaults/Kubernetes/items/postgres-pocketid

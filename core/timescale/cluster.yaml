@@ -107,6 +107,8 @@ spec:
         login: true
         inherit: true
         connectionLimit: -1
+        passwordSecret:
+          name: pg-tracearr
       - name: homeassistant
         ensure: present
         login: true

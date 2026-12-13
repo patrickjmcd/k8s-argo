@@ -23,6 +23,8 @@ spec:
     - n8n.pmcd.dev
   onePassword:
     enabled: true
+  envFromSecrets:
+    - pg-n8n
   env:
     GENERIC_TIMEZONE: America/Chicago
     N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: 'true'

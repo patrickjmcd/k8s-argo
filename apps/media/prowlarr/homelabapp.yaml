@@ -22,6 +22,8 @@ spec:
     - prowlarr.pmcd.io
   onePassword:
     enabled: true
+  envFromSecrets:
+    - pg-prowlarr
   env:
     TZ: America/Chicago
     PROWLARR__SERVER__PORT: '9696'
