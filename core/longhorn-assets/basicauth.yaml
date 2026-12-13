@@ -2,6 +2,9 @@
 # "users") shared by all admin UIs; created by scripts/create-admin-ui-basicauth.sh.
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
+# basic-auth type: Traefik reads username/password from it (an Opaque
+# secret must hold exactly one htpasswd key, and this item has three).
+type: kubernetes.io/basic-auth
 metadata:
   name: admin-ui-basicauth
   namespace: longhorn-system
