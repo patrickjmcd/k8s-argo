@@ -179,6 +179,9 @@ def render_sites(sites, indent):
     for title, url in sorted(sites):
         lines.append(f"{pad}- title: {title}")
         lines.append(f"{pad}  url: {url}")
+        # A login wall (401) still means the app is up; matches the
+        # blackbox http_up module's valid_status_codes.
+        lines.append(f"{pad}  alt-status-codes: [401]")
     return lines
 
 

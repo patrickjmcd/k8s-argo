@@ -1,0 +1,18 @@
+# Basic auth for an MCP server. Clients send the header from
+# UNIFI_MCP_BASIC_AUTH_B64 (see .mcp.json); the htpasswd lives in field "users".
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: mcp-basicauth
+  namespace: default
+spec:
+  itemPath: vaults/Kubernetes/items/unifi-mcp-basicauth
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mcp-basicauth
+  namespace: default
+spec:
+  basicAuth:
+    secret: mcp-basicauth  # security-agent: ignore (Secret name, not a value)

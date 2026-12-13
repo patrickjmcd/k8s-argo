@@ -19,6 +19,12 @@ spec:
         - path:
             type: PathPrefix
             value: /
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: admin-ui-basicauth
       backendRefs:
         - name: dozzle-service
           kind: Service

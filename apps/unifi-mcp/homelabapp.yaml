@@ -14,6 +14,8 @@ spec:
   route:
     hostnames:
     - unifi-mcp.x.pmcd.io
+    middlewares:
+    - mcp-basicauth
   onePassword:
     enabled: true
   env:
@@ -22,4 +24,4 @@ spec:
     UNIFI_MCP_PORT: '3000'
     UNIFI_NETWORK_VERIFY_SSL: 'false'
     UNIFI_MCP_ALLOWED_HOSTS: unifi-mcp.x.pmcd.io
-    UNIFI_MCP_ENABLE_DNS_REBINDING_PROTECTION: 'false'
+    UNIFI_MCP_ENABLE_DNS_REBINDING_PROTECTION: 'true'

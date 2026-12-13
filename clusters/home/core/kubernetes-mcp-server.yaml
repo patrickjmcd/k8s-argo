@@ -38,12 +38,32 @@ spec:
       version: v0.2.0
     ingress:
       enabled: false
+    # Read-only, and no Secrets: the built-in "view" role plus the
+    # cluster-scoped reads it leaves out. The route is behind basic auth
+    # (apps/kubernetes-mcp-server/basicauth.yaml).
+    config:
+      read_only: true
     rbac:
+      extraClusterRoles:
+        - name: cluster-reader
+          rules:
+            - apiGroups: [""]
+              resources: [nodes, namespaces, persistentvolumes]
+              verbs: [get, list, watch]
+            - apiGroups: [storage.k8s.io]
+              resources: [storageclasses]
+              verbs: [get, list, watch]
+            - apiGroups: [metrics.k8s.io]
+              resources: [pods, nodes]
+              verbs: [get, list]
       extraClusterRoleBindings:
-        - name: kubernetes-mcp-server-admin
+        - name: view
           roleRef:
-            name: cluster-admin
+            name: view
             external: true
+        - name: cluster-reader
+          roleRef:
+            name: cluster-reader
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

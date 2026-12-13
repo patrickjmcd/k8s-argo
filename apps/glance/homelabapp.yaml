@@ -92,52 +92,76 @@ spec:
                       # BEGIN GLANCE-GENERATED:Services
                       - title: Alertmanager
                         url: https://alertmanager.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Barista
                         url: https://coffee.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Couchdb
                         url: https://couchdb.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Fantasy Pages
                         url: https://ff.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Garage
                         url: https://garage.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Gitea
                         url: https://git.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Grafana
                         url: https://grafana.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Homebox
                         url: https://homebox.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Homebridge
                         url: https://homebridge.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Immich
                         url: https://immich.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Logs
                         url: https://logs.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Longhorn
                         url: https://longhorn.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Mealie
                         url: https://mealie.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: N8N
                         url: https://n8n.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Outline
                         url: https://outline.pmcd.dev
+                        alt-status-codes: [401]
                       - title: PiHole
                         url: https://pihole.x.pmcd.io/admin/
+                        alt-status-codes: [401]
                       - title: Prometheus
                         url: https://prometheus.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Reedme
                         url: https://reedme.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Romm
                         url: https://romm.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Spoolman
                         url: https://spoolman.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Stubs
                         url: https://showmeyourstubs.com
+                        alt-status-codes: [401]
                       - title: Traefik
                         url: https://traefik.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Tronbyt
                         url: https://tronbyt.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: ntfy
                         url: https://ntfy.x.pmcd.io
+                        alt-status-codes: [401]
                       # END GLANCE-GENERATED:Services
 
                   - type: monitor
@@ -147,52 +171,76 @@ spec:
                       # BEGIN GLANCE-GENERATED:Media Services
                       - title: Agregarr
                         url: https://agregarr.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Aurral
                         url: https://aurral.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Bazarr
                         url: https://bazarr.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Books
                         url: https://books.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Dispatcharr
                         url: https://dispatcharr.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Jellyfin
                         url: https://jellyfin.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Koito
                         url: https://koito.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Lidarr
                         url: https://lidarr.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Maintainerr
                         url: https://maintainerr.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Navidrome
                         url: https://navidrome.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Prowlarr
                         url: https://prowlarr.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Radarr
                         url: https://radarr.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: SABnzbd
                         url: https://sabnzbd.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Search
                         url: https://search.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Seerr
                         url: https://requests.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Shelfmark
                         url: https://shelfmark.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Sonarr
                         url: https://sonarr.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Sportarr
                         url: https://sportarr.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Subwave
                         url: https://subwave.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Tautulli
                         url: https://tautulli.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Tracearr
                         url: https://tracearr.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: WatchState
                         url: https://watchstate.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Youtarr
                         url: https://youtarr.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: multi-scrobbler
                         url: https://multi-scrobbler.x.pmcd.io
+                        alt-status-codes: [401]
                       # END GLANCE-GENERATED:Media Services
 
               - size: full

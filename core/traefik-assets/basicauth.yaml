@@ -1,0 +1,18 @@
+# Basic auth for the admin UIs in namespace default (Traefik dashboard, Dozzle). One htpasswd credential (field
+# "users") shared by all admin UIs; created by scripts/create-admin-ui-basicauth.sh.
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: admin-ui-basicauth
+  namespace: default
+spec:
+  itemPath: vaults/Kubernetes/items/admin-ui-basicauth
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: admin-ui-basicauth
+  namespace: default
+spec:
+  basicAuth:
+    secret: admin-ui-basicauth  # security-agent: ignore (Secret name, not a value)
