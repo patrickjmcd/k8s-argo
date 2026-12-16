@@ -7,7 +7,9 @@
 # retired-ids.txt lists discovery IDs to remove: the Job publishes an empty
 # retained message to each one's config topic first (Dec 2026: the devices
 # were renamed with TUNDRA and given new unique IDs, so HA made clean entity
-# IDs instead of keeping the _2 ones).
+# IDs instead of keeping the _2 ones; then recreated once more with
+# suggested_area Basement, which HA only applies to new devices). Keep the
+# list empty otherwise, or every payload edit recreates the devices.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -38,6 +40,8 @@ spec:
                 pub -t "homeassistant/sensor/$old/config" -n
                 echo "removed homeassistant/sensor/$old/config"
               done < /discovery/retired-ids.txt
+              # Let HA finish removing them before the same IDs come back.
+              if [ -s /discovery/retired-ids.txt ]; then sleep 10; fi
               for f in /discovery/*.json; do
                 id="${f##*/}"; id="${id%.json}"
                 pub -t "homeassistant/sensor/$id/config" -f "$f"
