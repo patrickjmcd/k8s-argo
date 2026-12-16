@@ -1,0 +1,20 @@
+--- a/decoder_tundra_sensor.js
++++ b/decoder_tundra_sensor.js
+@@ -996,7 +996,7 @@
+   
+   function byteArrayToArray(byteArray) {
+       var array = []
+-      for (i = 0; i < byteArray.length; i++){
++      for (var i = 0; i < byteArray.length; i++){
+           array.push(byteArray[i] < 0 ? byteArray[i]+256 : byteArray[i])
+           // adding 256 turns this into an unsigned byte array, which is what we want.
+       }
+@@ -1156,7 +1156,7 @@
+           var invalid_registers = [];
+           var responses = [];
+           while(bytes.length > 0){
+-              downlink_fcnt = bytes[0];
++              var downlink_fcnt = bytes[0];
+               const num_invalid_writes = bytes[1];
+               bytes = bytes.slice(2);
+   
