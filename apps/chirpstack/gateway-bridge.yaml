@@ -1,6 +1,6 @@
 # ChirpStack Gateway Bridge: turns Semtech UDP packet-forwarder traffic from
 # the LoRaWAN gateways (Tektelic Kona Micro 192.168.1.204, Pycom Pygate
-# 192.168.1.217) into MQTT on HiveMQ, where ChirpStack (us915_1 region) reads
+# 192.168.1.217) into MQTT on HiveMQ, where ChirpStack (us915_0 region, sub-band 1) reads
 # it. Point each gateway's packet forwarder at 192.168.8.213 UDP 1700.
 apiVersion: apps/v1
 kind: Deployment
@@ -24,11 +24,11 @@ spec:
             - name: INTEGRATION__MQTT__AUTH__GENERIC__SERVERS
               value: tcp://hivemq.hivemq.svc.cluster.local:1883
             - name: INTEGRATION__MQTT__EVENT_TOPIC_TEMPLATE
-              value: us915_1/gateway/{{ .GatewayID }}/event/{{ .EventType }}
+              value: us915_0/gateway/{{ .GatewayID }}/event/{{ .EventType }}
             - name: INTEGRATION__MQTT__STATE_TOPIC_TEMPLATE
-              value: us915_1/gateway/{{ .GatewayID }}/state/{{ .StateType }}
+              value: us915_0/gateway/{{ .GatewayID }}/state/{{ .StateType }}
             - name: INTEGRATION__MQTT__COMMAND_TOPIC_TEMPLATE
-              value: us915_1/gateway/{{ .GatewayID }}/command/#
+              value: us915_0/gateway/{{ .GatewayID }}/command/#
           ports:
             - name: semtech-udp
               containerPort: 1700

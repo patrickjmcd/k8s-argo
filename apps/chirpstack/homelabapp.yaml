@@ -56,7 +56,7 @@ spec:
 
         [network]
           net_id="000000"
-          enabled_regions=["us915_1"]
+          enabled_regions=["us915_0"]
 
         [api]
           bind="0.0.0.0:8080"
@@ -71,12 +71,13 @@ spec:
             password="$HA_MQTT_PASSWORD"
             client_id="chirpstack"
             json=true
-      # US915 sub-band 2 (channels 8-15 + 65), the usual US gateway default.
-      # From chirpstack-docker's region_us915_1.toml; gateway traffic on HiveMQ.
-      region_us915_1.toml: |
+      # US915 sub-band 1 (channels 0-7 + 64), which the Kona Micro's
+      # /etc/default/config.json listens on. Shape from chirpstack-docker's
+      # region_us915_0.toml; gateway traffic on HiveMQ.
+      region_us915_0.toml: |
         [[regions]]
-          id="us915_1"
-          description="US915 (channels 8-15 + 65)"
+          id="us915_0"
+          description="US915 (channels 0-7 + 64)"
           common_name="US915"
 
           [regions.gateway]
@@ -86,7 +87,7 @@ spec:
               enabled="mqtt"
 
               [regions.gateway.backend.mqtt]
-                topic_prefix="us915_1"
+                topic_prefix="us915_0"
                 server="tcp://hivemq.hivemq.svc.cluster.local:1883"
                 username=""
                 password=""
@@ -99,47 +100,47 @@ spec:
                 tls_key=""
 
             [[regions.gateway.channels]]
-              frequency=903900000
+              frequency=902300000
               bandwidth=125000
               modulation="LORA"
               spreading_factors=[7, 8, 9, 10]
             [[regions.gateway.channels]]
-              frequency=904100000
+              frequency=902500000
               bandwidth=125000
               modulation="LORA"
               spreading_factors=[7, 8, 9, 10]
             [[regions.gateway.channels]]
-              frequency=904300000
+              frequency=902700000
               bandwidth=125000
               modulation="LORA"
               spreading_factors=[7, 8, 9, 10]
             [[regions.gateway.channels]]
-              frequency=904500000
+              frequency=902900000
               bandwidth=125000
               modulation="LORA"
               spreading_factors=[7, 8, 9, 10]
             [[regions.gateway.channels]]
-              frequency=904700000
+              frequency=903100000
               bandwidth=125000
               modulation="LORA"
               spreading_factors=[7, 8, 9, 10]
             [[regions.gateway.channels]]
-              frequency=904900000
+              frequency=903300000
               bandwidth=125000
               modulation="LORA"
               spreading_factors=[7, 8, 9, 10]
             [[regions.gateway.channels]]
-              frequency=905100000
+              frequency=903500000
               bandwidth=125000
               modulation="LORA"
               spreading_factors=[7, 8, 9, 10]
             [[regions.gateway.channels]]
-              frequency=905300000
+              frequency=903700000
               bandwidth=125000
               modulation="LORA"
               spreading_factors=[7, 8, 9, 10]
             [[regions.gateway.channels]]
-              frequency=904600000
+              frequency=903000000
               bandwidth=500000
               modulation="LORA"
               spreading_factors=[8]
@@ -157,7 +158,7 @@ spec:
             adr_disabled=false
             min_dr=0
             max_dr=3
-            enabled_uplink_channels=[8, 9, 10, 11, 12, 13, 14, 15, 65]
+            enabled_uplink_channels=[0, 1, 2, 3, 4, 5, 6, 7, 64]
 
             [regions.network.rejoin_request]
               enabled=false
