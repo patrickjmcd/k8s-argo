@@ -5,16 +5,16 @@
  "device_class": "temperature",
  "state_class": "measurement",
  "suggested_display_precision": 1,
- "unique_id": "tundra_647fda0000008837_temperature",
- "state_topic": "application/ebc50d18-e6bb-4374-99f0-b3fb0930434f/device/647fda0000008837/event/up",
+ "unique_id": "chirpstack_tundra_647fda0000008848_temperature",
+ "state_topic": "application/ebc50d18-e6bb-4374-99f0-b3fb0930434f/device/647fda0000008848/event/up",
  "device": {
   "identifiers": [
-   "chirpstack_647fda0000008837"
+   "chirpstack_647fda0000008848"
   ],
-  "name": "Basement Freezer (Standalone)",
+  "name": "Basement Fridge Freezer TUNDRA",
   "manufacturer": "Tektelic",
   "model": "TUNDRA",
-  "serial_number": "647fda0000008837",
-  "configuration_url": "https://chirpstack.x.pmcd.io/#/tenants/46a76c4b-1ef1-4e3a-8d71-5ed314a2f719/applications/ebc50d18-e6bb-4374-99f0-b3fb0930434f/devices/647fda0000008837"
+  "serial_number": "647fda0000008848",
+  "configuration_url": "https://chirpstack.x.pmcd.io/#/tenants/46a76c4b-1ef1-4e3a-8d71-5ed314a2f719/applications/ebc50d18-e6bb-4374-99f0-b3fb0930434f/devices/647fda0000008848"
  }
 }

@@ -1,18 +1,18 @@
 {
- "name": "Signal strength",
- "value_template": "{{ value_json.rxInfo | map(attribute='rssi') | max }}",
- "unit_of_measurement": "dBm",
- "device_class": "signal_strength",
+ "name": "Battery voltage",
+ "value_template": "{% if value_json.object is defined and value_json.object.battery is defined %}{{ value_json.object.battery }}{% else %}{{ states(entity_id) if is_number(states(entity_id)) else 'None' }}{% endif %}",
+ "unit_of_measurement": "V",
+ "device_class": "voltage",
  "state_class": "measurement",
  "entity_category": "diagnostic",
- "enabled_by_default": true,
- "unique_id": "tundra_647fda0000008837_rssi",
+ "suggested_display_precision": 2,
+ "unique_id": "chirpstack_tundra_647fda0000008837_battery",
  "state_topic": "application/ebc50d18-e6bb-4374-99f0-b3fb0930434f/device/647fda0000008837/event/up",
  "device": {
   "identifiers": [
    "chirpstack_647fda0000008837"
   ],
-  "name": "Basement Freezer (Standalone)",
+  "name": "Basement Freezer (Standalone) TUNDRA",
   "manufacturer": "Tektelic",
   "model": "TUNDRA",
   "serial_number": "647fda0000008837",

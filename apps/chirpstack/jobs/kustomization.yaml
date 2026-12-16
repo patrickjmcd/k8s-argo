@@ -6,11 +6,12 @@ resources:
 configMapGenerator:
   - name: chirpstack-ha-discovery
     files:
-      - ha-discovery/tundra_647fda0000008837_battery.json
-      - ha-discovery/tundra_647fda0000008837_humidity.json
-      - ha-discovery/tundra_647fda0000008837_rssi.json
-      - ha-discovery/tundra_647fda0000008837_temperature.json
-      - ha-discovery/tundra_647fda0000008848_battery.json
-      - ha-discovery/tundra_647fda0000008848_humidity.json
-      - ha-discovery/tundra_647fda0000008848_rssi.json
-      - ha-discovery/tundra_647fda0000008848_temperature.json
+      - retired-ids.txt
+      - ha-discovery/chirpstack_tundra_647fda0000008837_battery.json
+      - ha-discovery/chirpstack_tundra_647fda0000008837_humidity.json
+      - ha-discovery/chirpstack_tundra_647fda0000008837_rssi.json
+      - ha-discovery/chirpstack_tundra_647fda0000008837_temperature.json
+      - ha-discovery/chirpstack_tundra_647fda0000008848_battery.json
+      - ha-discovery/chirpstack_tundra_647fda0000008848_humidity.json
+      - ha-discovery/chirpstack_tundra_647fda0000008848_rssi.json
+      - ha-discovery/chirpstack_tundra_647fda0000008848_temperature.json

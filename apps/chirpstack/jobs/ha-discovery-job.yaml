@@ -4,7 +4,10 @@
 # (chirpstack-1pw). Payload edits change the generated ConfigMap name, which
 # changes this Job; Kustomization chirpstack-jobs has force: true, so Flux
 # recreates and re-runs it. No TTL (Flux would recreate a TTL-deleted Job).
-# To remove an entity, publish an empty retained message to its config topic.
+# retired-ids.txt lists discovery IDs to remove: the Job publishes an empty
+# retained message to each one's config topic first (Dec 2026: the devices
+# were renamed with TUNDRA and given new unique IDs, so HA made clean entity
+# IDs instead of keeping the _2 ones).
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -25,12 +28,19 @@ spec:
             - -c
             - |
               set -e
-              for f in /discovery/*.json; do
-                id="${f##*/}"; id="${id%.json}"
+              pub() {
                 mosquitto_pub -h 192.168.1.21 -p 1883 \
                   -u "$HA_MQTT_USERNAME" -P "$HA_MQTT_PASSWORD" \
-                  -i chirpstack-ha-discovery -q 1 -r \
-                  -t "homeassistant/sensor/$id/config" -f "$f"
+                  -i chirpstack-ha-discovery -q 1 -r "$@"
+              }
+              while read -r old; do
+                [ -n "$old" ] || continue
+                pub -t "homeassistant/sensor/$old/config" -n
+                echo "removed homeassistant/sensor/$old/config"
+              done < /discovery/retired-ids.txt
+              for f in /discovery/*.json; do
+                id="${f##*/}"; id="${id%.json}"
+                pub -t "homeassistant/sensor/$id/config" -f "$f"
                 echo "published homeassistant/sensor/$id/config"
               done
           volumeMounts:
