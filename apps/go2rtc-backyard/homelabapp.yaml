@@ -17,7 +17,7 @@ metadata:
   name: go2rtc-backyard
   namespace: default
 spec:
-  image: alexxit/go2rtc:1.10.0
+  image: alexxit/go2rtc:1.11.0
   port: 1984
   resources:
     cpuRequest: 10m
