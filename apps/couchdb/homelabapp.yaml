@@ -13,7 +13,7 @@ metadata:
   name: couchdb
   namespace: default
 spec:
-  image: couchdb:3.5.3
+  image: couchdb:3.5.4
   port: 80
   containerPort: 5984
   resources:
