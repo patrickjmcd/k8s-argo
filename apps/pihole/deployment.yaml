@@ -18,6 +18,19 @@ spec:
       annotations:
         kubectl.kubernetes.io/restartedAt: "2026-10-03T20:55:51Z"
     spec:
+      # MetalLB speakers skip the Pi 4s (clusters/home/core/metallb.yaml), and
+      # the DNS services use externalTrafficPolicy: Local, so on those nodes
+      # nothing announces 192.168.8.204 and LAN DNS goes dark (Dec 2026).
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - pi4-kube0
+                      - pi4-kube1
       initContainers:
         - name: patch-pihole-config
           image: pihole/pihole:2026.11.0
