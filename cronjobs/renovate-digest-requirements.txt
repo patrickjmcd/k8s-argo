@@ -1,1 +1,1 @@
-anthropic==2.21.0
+anthropic==2.22.0
