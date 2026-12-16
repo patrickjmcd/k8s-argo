@@ -4,5 +4,8 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: chirpstack
+  labels:
+    # Prometheus only discovers ServiceMonitors in namespaces with this label.
+    prometheus: enabled
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled

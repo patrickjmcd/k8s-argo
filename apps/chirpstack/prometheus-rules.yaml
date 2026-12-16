@@ -1,0 +1,32 @@
+# ChirpStack's gateway metrics carry no gateway label, so "gateways silent"
+# counts stats events from all gateways. The Kona Micro alone sends one every
+# 30s (20 per 10m); below 10 means no gateway is reporting properly. Until the
+# retired Pygate's battery dies (Dec 2026) its stats still count here; the
+# Kona's own blackbox probe (core/blackbox-exporter/probes-static.yaml) covers
+# that gap.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: chirpstack
+  namespace: prometheus
+  labels:
+    release: kube-prometheus-stack   # required: prometheus ruleSelector matches this
+spec:
+  groups:
+    - name: chirpstack
+      rules:
+        - alert: LoRaWANGatewaysSilent
+          expr: >-
+            sum(increase(gateway_backend_mqtt_events_total{event="stats"}[10m])) < 10
+            or absent(gateway_backend_mqtt_events_total{event="stats"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "ChirpStack is getting no gateway stats"
+            description: >-
+              Fewer than 10 gateway stats messages in 10 minutes (the Kona
+              Micro, 192.168.1.204, sends 20). Check its packet forwarder:
+              ssh root@192.168.1.204, tail /var/log/pkt_fwd.log (expect
+              PULL_ACK from 192.168.8.213), and the chirpstack-gateway-bridge
+              pod logs in namespace chirpstack.

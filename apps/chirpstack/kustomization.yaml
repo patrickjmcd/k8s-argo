@@ -6,3 +6,5 @@ resources:
   - redis.yaml
   - gateway-bridge.yaml
   - homelabapp.yaml
+  - metrics.yaml
+  - prometheus-rules.yaml

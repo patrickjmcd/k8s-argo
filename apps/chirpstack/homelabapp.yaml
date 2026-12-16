@@ -58,6 +58,10 @@ spec:
           net_id="000000"
           enabled_regions=["us915_0"]
 
+        # /metrics and /health on a separate port (metrics.yaml scrapes it).
+        [monitoring]
+          bind="0.0.0.0:8070"
+
         [api]
           bind="0.0.0.0:8080"
           secret="$API_SECRET"

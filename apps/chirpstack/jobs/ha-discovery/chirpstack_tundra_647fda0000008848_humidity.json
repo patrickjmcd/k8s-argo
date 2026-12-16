@@ -17,5 +17,6 @@
   "serial_number": "647fda0000008848",
   "configuration_url": "https://chirpstack.x.pmcd.io/#/tenants/46a76c4b-1ef1-4e3a-8d71-5ed314a2f719/applications/ebc50d18-e6bb-4374-99f0-b3fb0930434f/devices/647fda0000008848",
   "suggested_area": "Basement"
- }
+ },
+ "expire_after": 11100
 }

@@ -1,0 +1,32 @@
+# ChirpStack's Prometheus endpoint ([monitoring] bind in chirpstack.toml).
+# HomelabApp's own ServiceMonitor only scrapes the "http" (API) port, so this
+# is a separate Service + ServiceMonitor. Alerts: prometheus-rules.yaml.
+apiVersion: v1
+kind: Service
+metadata:
+  name: chirpstack-metrics
+  namespace: chirpstack
+  labels:
+    app.kubernetes.io/name: chirpstack-metrics
+spec:
+  selector:
+    app.kubernetes.io/name: chirpstack
+    app.kubernetes.io/instance: chirpstack
+  ports:
+    - name: metrics
+      port: 8070
+      targetPort: 8070
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: chirpstack
+  namespace: chirpstack
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: chirpstack-metrics
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 60s
