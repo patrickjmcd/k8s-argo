@@ -1,6 +1,6 @@
 {
  "name": "Temperature",
- "value_template": "{% if value_json.object is defined and value_json.object.ambient_temperature is defined %}{{ value_json.object.ambient_temperature }}{% else %}{{ states(entity_id) if is_number(states(entity_id)) else 'None' }}{% endif %}",
+ "value_template": "{% if value_json.object is defined and value_json.object.ambient_temperature is defined %}{{ value_json.object.ambient_temperature }}{% else %}{% set s = states(entity_id) %}{% if not is_number(s) %}None{% elif state_attr(entity_id, 'unit_of_measurement') == '°F' %}{{ ((s | float - 32) * 5 / 9) | round(2) }}{% else %}{{ s }}{% endif %}{% endif %}",
  "unit_of_measurement": "°C",
  "device_class": "temperature",
  "state_class": "measurement",
