@@ -1,0 +1,21 @@
+{
+ "name": "Signal strength",
+ "value_template": "{{ value_json.rxInfo | map(attribute='rssi') | max }}",
+ "unit_of_measurement": "dBm",
+ "device_class": "signal_strength",
+ "state_class": "measurement",
+ "entity_category": "diagnostic",
+ "enabled_by_default": true,
+ "unique_id": "tundra_647fda0000008837_rssi",
+ "state_topic": "application/ebc50d18-e6bb-4374-99f0-b3fb0930434f/device/647fda0000008837/event/up",
+ "device": {
+  "identifiers": [
+   "chirpstack_647fda0000008837"
+  ],
+  "name": "Basement Freezer (Standalone)",
+  "manufacturer": "Tektelic",
+  "model": "TUNDRA",
+  "serial_number": "647fda0000008837",
+  "configuration_url": "https://chirpstack.x.pmcd.io/#/tenants/46a76c4b-1ef1-4e3a-8d71-5ed314a2f719/applications/ebc50d18-e6bb-4374-99f0-b3fb0930434f/devices/647fda0000008837"
+ }
+}

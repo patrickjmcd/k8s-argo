@@ -28,6 +28,7 @@ resources:
   - minecraft.yaml
   - romm.yaml
   - chirpstack.yaml
+  - chirpstack-jobs.yaml
   - tracearr.yaml
   - homebridge.yaml
   - keystone.yaml

@@ -1,0 +1,49 @@
+# Publishes retained Home Assistant MQTT discovery messages (ha-discovery/*.json)
+# to HA's Mosquitto (192.168.1.21), so HA creates a device per TUNDRA sensor
+# reading ChirpStack's event/up topics. Uses the ChirpStack MQTT login
+# (chirpstack-1pw). Payload edits change the generated ConfigMap name, which
+# changes this Job; Kustomization chirpstack-jobs has force: true, so Flux
+# recreates and re-runs it. No TTL (Flux would recreate a TTL-deleted Job).
+# To remove an entity, publish an empty retained message to its config topic.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: chirpstack-ha-discovery
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: publish
+          image: eclipse-mosquitto:2.0.23
+          envFrom:
+            - secretRef:
+                name: chirpstack-1pw
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              for f in /discovery/*.json; do
+                id="${f##*/}"; id="${id%.json}"
+                mosquitto_pub -h 192.168.1.21 -p 1883 \
+                  -u "$HA_MQTT_USERNAME" -P "$HA_MQTT_PASSWORD" \
+                  -i chirpstack-ha-discovery -q 1 -r \
+                  -t "homeassistant/sensor/$id/config" -f "$f"
+                echo "published homeassistant/sensor/$id/config"
+              done
+          volumeMounts:
+            - name: discovery
+              mountPath: /discovery
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      volumes:
+        - name: discovery
+          configMap:
+            name: chirpstack-ha-discovery

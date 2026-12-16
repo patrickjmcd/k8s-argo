@@ -1,0 +1,21 @@
+{
+ "name": "Battery voltage",
+ "value_template": "{% if value_json.object is defined and value_json.object.battery is defined %}{{ value_json.object.battery }}{% else %}{{ states(entity_id) if is_number(states(entity_id)) else 'None' }}{% endif %}",
+ "unit_of_measurement": "V",
+ "device_class": "voltage",
+ "state_class": "measurement",
+ "entity_category": "diagnostic",
+ "suggested_display_precision": 2,
+ "unique_id": "tundra_647fda0000008848_battery",
+ "state_topic": "application/ebc50d18-e6bb-4374-99f0-b3fb0930434f/device/647fda0000008848/event/up",
+ "device": {
+  "identifiers": [
+   "chirpstack_647fda0000008848"
+  ],
+  "name": "Basement Fridge Freezer",
+  "manufacturer": "Tektelic",
+  "model": "TUNDRA",
+  "serial_number": "647fda0000008848",
+  "configuration_url": "https://chirpstack.x.pmcd.io/#/tenants/46a76c4b-1ef1-4e3a-8d71-5ed314a2f719/applications/ebc50d18-e6bb-4374-99f0-b3fb0930434f/devices/647fda0000008848"
+ }
+}
