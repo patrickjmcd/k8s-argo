@@ -1,0 +1,61 @@
+# ChirpStack Gateway Bridge: turns Semtech UDP packet-forwarder traffic from
+# the LoRaWAN gateways (Tektelic Kona Micro 192.168.1.204, Pycom Pygate
+# 192.168.1.217) into MQTT on HiveMQ, where ChirpStack (us915_1 region) reads
+# it. Point each gateway's packet forwarder at 192.168.8.213 UDP 1700.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chirpstack-gateway-bridge
+  namespace: chirpstack
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chirpstack-gateway-bridge
+  template:
+    metadata:
+      labels:
+        app: chirpstack-gateway-bridge
+    spec:
+      containers:
+        - name: gateway-bridge
+          image: chirpstack/chirpstack-gateway-bridge:4.1.2
+          env:
+            - name: INTEGRATION__MQTT__AUTH__GENERIC__SERVERS
+              value: tcp://hivemq.hivemq.svc.cluster.local:1883
+            - name: INTEGRATION__MQTT__EVENT_TOPIC_TEMPLATE
+              value: us915_1/gateway/{{ .GatewayID }}/event/{{ .EventType }}
+            - name: INTEGRATION__MQTT__STATE_TOPIC_TEMPLATE
+              value: us915_1/gateway/{{ .GatewayID }}/state/{{ .StateType }}
+            - name: INTEGRATION__MQTT__COMMAND_TOPIC_TEMPLATE
+              value: us915_1/gateway/{{ .GatewayID }}/command/#
+          ports:
+            - name: semtech-udp
+              containerPort: 1700
+              protocol: UDP
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chirpstack-gateway-bridge-lan
+  namespace: chirpstack
+  annotations:
+    # See apps/nats/loadbalancer-service.yaml for why kube-vip is excluded
+    # from MetalLB-managed LoadBalancer IPs on this cluster.
+    kube-vip.io/ignore: "true"
+spec:
+  type: LoadBalancer
+  loadBalancerIP: 192.168.8.213
+  selector:
+    app: chirpstack-gateway-bridge
+  ports:
+    - name: semtech-udp
+      port: 1700
+      targetPort: semtech-udp
+      protocol: UDP

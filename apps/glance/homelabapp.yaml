@@ -96,6 +96,9 @@ spec:
                       - title: Barista
                         url: https://coffee.x.pmcd.io
                         alt-status-codes: [401]
+                      - title: ChirpStack
+                        url: https://chirpstack.x.pmcd.io
+                        alt-status-codes: [401]
                       - title: Couchdb
                         url: https://couchdb.x.pmcd.io
                         alt-status-codes: [401]

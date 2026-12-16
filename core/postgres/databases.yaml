@@ -272,3 +272,21 @@ spec:
   owner: seerr
   cluster:
     name: shared-postgres
+---
+# ChirpStack LoRaWAN network server (apps/chirpstack). Its migrations need
+# pg_trgm and hstore, which the chirpstack role can't create itself.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: chirpstack
+  namespace: postgres
+spec:
+  name: chirpstack
+  owner: chirpstack
+  cluster:
+    name: shared-postgres
+  extensions:
+    - name: pg_trgm
+      ensure: present
+    - name: hstore
+      ensure: present

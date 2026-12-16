@@ -196,6 +196,13 @@ spec:
         connectionLimit: -1
         passwordSecret:
           name: pg-seerr
+      - name: chirpstack
+        ensure: present
+        login: true
+        inherit: true
+        connectionLimit: -1
+        passwordSecret:
+          name: pg-chirpstack
       - name: adsb
         ensure: present
         login: true

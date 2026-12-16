@@ -63,6 +63,7 @@ spec:
         group: services
       static:
         - https://alertmanager.x.pmcd.io
+        - https://chirpstack.x.pmcd.io
         - https://coffee.x.pmcd.io
         - https://couchdb.x.pmcd.io
         - https://ff.x.pmcd.io

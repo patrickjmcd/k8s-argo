@@ -1,0 +1,10 @@
+# This app's shared-postgres role password, from
+# scripts/create-postgres-role-items.sh (item postgres-chirpstack). Holds
+# POSTGRESQL_DSN, read by chirpstack.toml.
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: pg-chirpstack
+  namespace: chirpstack
+spec:
+  itemPath: vaults/Kubernetes/items/postgres-chirpstack

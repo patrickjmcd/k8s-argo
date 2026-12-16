@@ -27,6 +27,7 @@ resources:
   - homebox.yaml
   - minecraft.yaml
   - romm.yaml
+  - chirpstack.yaml
   - tracearr.yaml
   - homebridge.yaml
   - keystone.yaml

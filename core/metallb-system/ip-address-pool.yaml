@@ -11,3 +11,4 @@ spec:
     - 192.168.8.200-192.168.8.210
     # .211-.215 checked unused in UniFi (2026-12); .211 is go2rtc-backyard.
     - 192.168.8.211-192.168.8.215
+    # .213: chirpstack-gateway-bridge-lan (Semtech UDP 1700).

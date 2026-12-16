@@ -1,0 +1,172 @@
+# ChirpStack v4 (chirpstack.io): LoRaWAN network server for the home
+# gateways. Gateway traffic arrives via chirpstack-gateway-bridge on HiveMQ;
+# decoded device events go to Home Assistant's own Mosquitto broker
+# (192.168.1.21:1883), where HA picks them up.
+# Database: chirpstack on shared-postgres (POSTGRESQL_DSN from pg-chirpstack);
+# ChirpStack runs its own migrations on start.
+# vaults/Kubernetes/items/chirpstack holds API_SECRET (openssl rand -base64
+# 32), HA_MQTT_USERNAME and HA_MQTT_PASSWORD. ChirpStack substitutes $VARS in
+# its TOML from the environment.
+# First login is admin/admin: change it right away.
+apiVersion: homelab.pmcd.io/v1alpha1
+kind: HomelabApp
+metadata:
+  name: chirpstack
+  namespace: chirpstack
+spec:
+  image: chirpstack/chirpstack:4.20.2
+  port: 80
+  containerPort: 8080
+  args: ["-c", "/etc/chirpstack"]
+  envFromSecrets:
+    - pg-chirpstack
+  env:
+    TZ: America/Chicago
+  onePassword:
+    enabled: true
+  resources:
+    cpuRequest: 15m
+    memoryRequest: 64Mi
+    cpuLimit: 500m
+    memoryLimit: 256Mi
+  probes:
+    startup:
+      # first boot runs database migrations
+      failureThreshold: 60
+  route:
+    hostnames:
+      - chirpstack.x.pmcd.io
+  configMap:
+    enabled: true
+    mountPath: /etc/chirpstack
+    data:
+      chirpstack.toml: |
+        [logging]
+          level="info"
+
+        [postgresql]
+          dsn="$POSTGRESQL_DSN"
+          max_open_connections=10
+          min_idle_connections=0
+
+        [redis]
+          servers=["redis://chirpstack-redis.chirpstack.svc.cluster.local/"]
+          tls_enabled=false
+          cluster=false
+
+        [network]
+          net_id="000000"
+          enabled_regions=["us915_1"]
+
+        [api]
+          bind="0.0.0.0:8080"
+          secret="$API_SECRET"
+
+        [integration]
+          enabled=["mqtt"]
+
+          [integration.mqtt]
+            server="tcp://192.168.1.21:1883/"
+            username="$HA_MQTT_USERNAME"
+            password="$HA_MQTT_PASSWORD"
+            client_id="chirpstack"
+            json=true
+      # US915 sub-band 2 (channels 8-15 + 65), the usual US gateway default.
+      # From chirpstack-docker's region_us915_1.toml; gateway traffic on HiveMQ.
+      region_us915_1.toml: |
+        [[regions]]
+          id="us915_1"
+          description="US915 (channels 8-15 + 65)"
+          common_name="US915"
+
+          [regions.gateway]
+            force_gws_private=false
+
+            [regions.gateway.backend]
+              enabled="mqtt"
+
+              [regions.gateway.backend.mqtt]
+                topic_prefix="us915_1"
+                server="tcp://hivemq.hivemq.svc.cluster.local:1883"
+                username=""
+                password=""
+                qos=0
+                clean_session=false
+                client_id=""
+                keep_alive_interval="30s"
+                ca_cert=""
+                tls_cert=""
+                tls_key=""
+
+            [[regions.gateway.channels]]
+              frequency=903900000
+              bandwidth=125000
+              modulation="LORA"
+              spreading_factors=[7, 8, 9, 10]
+            [[regions.gateway.channels]]
+              frequency=904100000
+              bandwidth=125000
+              modulation="LORA"
+              spreading_factors=[7, 8, 9, 10]
+            [[regions.gateway.channels]]
+              frequency=904300000
+              bandwidth=125000
+              modulation="LORA"
+              spreading_factors=[7, 8, 9, 10]
+            [[regions.gateway.channels]]
+              frequency=904500000
+              bandwidth=125000
+              modulation="LORA"
+              spreading_factors=[7, 8, 9, 10]
+            [[regions.gateway.channels]]
+              frequency=904700000
+              bandwidth=125000
+              modulation="LORA"
+              spreading_factors=[7, 8, 9, 10]
+            [[regions.gateway.channels]]
+              frequency=904900000
+              bandwidth=125000
+              modulation="LORA"
+              spreading_factors=[7, 8, 9, 10]
+            [[regions.gateway.channels]]
+              frequency=905100000
+              bandwidth=125000
+              modulation="LORA"
+              spreading_factors=[7, 8, 9, 10]
+            [[regions.gateway.channels]]
+              frequency=905300000
+              bandwidth=125000
+              modulation="LORA"
+              spreading_factors=[7, 8, 9, 10]
+            [[regions.gateway.channels]]
+              frequency=904600000
+              bandwidth=500000
+              modulation="LORA"
+              spreading_factors=[8]
+
+          [regions.network]
+            installation_margin=10
+            rx_window=0
+            rx1_delay=1
+            rx1_dr_offset=0
+            rx2_dr=8
+            rx2_frequency=923300000
+            rx2_prefer_on_rx1_dr_lt=0
+            rx2_prefer_on_link_budget=false
+            downlink_tx_power=-1
+            adr_disabled=false
+            min_dr=0
+            max_dr=3
+            enabled_uplink_channels=[8, 9, 10, 11, 12, 13, 14, 15, 65]
+
+            [regions.network.rejoin_request]
+              enabled=false
+              max_count_n=0
+              max_time_n=0
+
+            [regions.network.class_b]
+              ping_slot_dr=8
+              ping_slot_frequency=0
+  glance:
+    monitor: true
+    title: ChirpStack
