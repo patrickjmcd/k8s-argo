@@ -5,9 +5,9 @@
 # Database: chirpstack on shared-postgres (POSTGRESQL_DSN from pg-chirpstack);
 # ChirpStack runs its own migrations on start.
 # vaults/Kubernetes/items/chirpstack holds API_SECRET (openssl rand -base64
-# 32), HA_MQTT_USERNAME and HA_MQTT_PASSWORD. ChirpStack substitutes $VARS in
+# 32), HA_MQTT_USERNAME, HA_MQTT_PASSWORD, and OIDC_CLIENT_ID /
+# OIDC_CLIENT_SECRET (PocketID client "ChirpStack"). ChirpStack substitutes $VARS in
 # its TOML from the environment.
-# First login is admin/admin: change it right away.
 apiVersion: homelab.pmcd.io/v1alpha1
 kind: HomelabApp
 metadata:
@@ -65,6 +65,26 @@ spec:
         [api]
           bind="0.0.0.0:8080"
           secret="$API_SECRET"
+
+        # PocketID sign-in. With OIDC enabled the web UI shows only the
+        # PocketID button (no password form), so users must already exist in
+        # ChirpStack: a login links to the user with the same email.
+        # Registration is off, so other PocketID accounts can't sign in. To get
+        # the password form back (e.g. PocketID down), remove this block.
+        # PocketID is the trusted IdP here, so email_verified is assumed.
+        [user_authentication]
+          enabled="openid_connect"
+
+          [user_authentication.openid_connect]
+            registration_enabled=false
+            provider_url="https://auth.pmcd.dev"
+            client_id="$OIDC_CLIENT_ID"
+            client_secret="$OIDC_CLIENT_SECRET"
+            redirect_url="https://chirpstack.x.pmcd.io/auth/oidc/callback"
+            login_redirect=false
+            login_label="Sign in with PocketID"
+            assume_email_verified=true
+            scopes=["openid", "email", "profile"]
 
         [integration]
           enabled=["mqtt"]
