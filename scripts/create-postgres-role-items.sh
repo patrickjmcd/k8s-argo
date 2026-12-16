@@ -38,6 +38,7 @@ ROLES=(
   "silo|DATABASE_URL=postgres://silo:@PW@@$PG/silo?sslmode=disable"
   "seerr|DB_PASS=@PW@"
   "backup|PGPASSWORD=@PW@"
+  "chirpstack|POSTGRESQL_DSN=postgres://chirpstack:@PW@@$PG/chirpstack?sslmode=disable"
   "tracearr|DATABASE_URL=postgres://tracearr:@PW@@$TS/tracearr"
 )
 
