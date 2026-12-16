@@ -1,0 +1,22 @@
+# Extra config for k3s's bundled CoreDNS, which imports /etc/coredns/custom/*
+# from this optional ConfigMap (the name and namespace are fixed by k3s).
+#
+# UniFi hands the nodes the search domains kube.pmcd.io and default.pmcd.io
+# over DHCP, and kubelet copies them into pods (ndots:5), so most external
+# lookups were first tried as <name>.kube.pmcd.io and sent to the Pi-holes:
+# ~20% of pihole2's queries, none of which resolved (Dec 2026). Only the UniFi
+# gateway knows these names, so answer NXDOMAIN here instead.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  search-domains.server: |
+    kube.pmcd.io:53 default.pmcd.io:53 {
+        errors
+        template ANY ANY {
+            rcode NXDOMAIN
+            authority "{{ .Zone }} 300 IN SOA ns.{{ .Zone }} hostmaster.{{ .Zone }} 1 3600 600 86400 300"
+        }
+    }
