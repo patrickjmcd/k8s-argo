@@ -1,0 +1,11 @@
+--- a/busylight.js
++++ b/busylight.js
+@@ -115,7 +115,7 @@
+ }
+ 
+ 
+-byteArrayToLong = function(/*byte[]*/byteArray, /*int*/from) {
++function byteArrayToLong(/*byte[]*/byteArray, /*int*/from) {
+     return byteArray[from] | (byteArray[from+1] << 8) | (byteArray[from+2] << 16) | (byteArray[from+3] << 24);
+ };
+ 
