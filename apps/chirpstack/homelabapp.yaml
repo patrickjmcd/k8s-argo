@@ -170,10 +170,7 @@ spec:
               spreading_factors=[8]
 
           [regions.network]
-            # TEMPORARY (Dec 2026 range test): 40 makes ADR treat every link as
-            # marginal, so it restores full TX power (with max_dr=0 it had cut the
-            # tracker to tx_power_index 14, ~2 dBm). Normal value: 10.
-            installation_margin=40
+            installation_margin=10
             rx_window=0
             rx1_delay=1
             rx1_dr_offset=0
@@ -184,9 +181,7 @@ spec:
             downlink_tx_power=-1
             adr_disabled=false
             min_dr=0
-            # TEMPORARY (Dec 2026 range test): capped at DR0 (SF10, longest
-            # range) so ADR can't hold the tracker at SF7. Normal value: 3.
-            max_dr=0
+            max_dr=3
             enabled_uplink_channels=[0, 1, 2, 3, 4, 5, 6, 7, 64]
 
             [regions.network.rejoin_request]
