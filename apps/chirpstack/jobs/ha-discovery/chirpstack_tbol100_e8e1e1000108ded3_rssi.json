@@ -1,0 +1,20 @@
+{
+ "name": "Signal strength",
+ "unique_id": "chirpstack_tbol100_e8e1e1000108ded3_rssi",
+ "state_topic": "application/ebc50d18-e6bb-4374-99f0-b3fb0930434f/device/e8e1e1000108ded3/event/up",
+ "value_template": "{{ value_json.rxInfo | map(attribute='rssi') | max }}",
+ "unit_of_measurement": "dBm",
+ "device_class": "signal_strength",
+ "state_class": "measurement",
+ "entity_category": "diagnostic",
+ "device": {
+  "identifiers": [
+   "chirpstack_tbol100_e8e1e1000108ded3"
+  ],
+  "name": "LoRa Testing Tracker",
+  "manufacturer": "Browan",
+  "model": "TBOL100",
+  "serial_number": "e8e1e1000108ded3",
+  "configuration_url": "https://chirpstack.x.pmcd.io/#/tenants/46a76c4b-1ef1-4e3a-8d71-5ed314a2f719/applications/ebc50d18-e6bb-4374-99f0-b3fb0930434f/devices/e8e1e1000108ded3"
+ }
+}

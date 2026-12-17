@@ -43,9 +43,11 @@ spec:
               # Let HA finish removing them before the same IDs come back.
               if [ -s /discovery/retired-ids.txt ]; then sleep 10; fi
               for f in /discovery/*.json; do
-                id="${f##*/}"; id="${id%.json}"
-                pub -t "homeassistant/sensor/$id/config" -f "$f"
-                echo "published homeassistant/sensor/$id/config"
+                # <component>.<id>.json for non-sensors, e.g. light.<id>.json
+                id="${f##*/}"; id="${id%.json}"; comp=sensor
+                case "$id" in *.*) comp="${id%%.*}"; id="${id#*.}";; esac
+                pub -t "homeassistant/$comp/$id/config" -f "$f"
+                echo "published homeassistant/$comp/$id/config"
               done
           volumeMounts:
             - name: discovery

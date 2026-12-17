@@ -1,0 +1,25 @@
+{
+ "name": null,
+ "unique_id": "chirpstack_busylight_20202041272e0702",
+ "schema": "template",
+ "command_topic": "application/ebc50d18-e6bb-4374-99f0-b3fb0930434f/device/20202041272e0702/command/down",
+ "command_on_template": "{% set r = red if red is defined else 255 %}{% set g = green if green is defined else 255 %}{% set b = blue if blue is defined else 255 %}{% set br = brightness if brightness is defined else 255 %}{\"devEui\": \"20202041272e0702\", \"confirmed\": false, \"fPort\": 15, \"object\": {\"red\": {{ (r * br / 255) | round | int }}, \"blue\": {{ (b * br / 255) | round | int }}, \"green\": {{ (g * br / 255) | round | int }}, \"ontime\": 255, \"offtime\": 0}}",
+ "command_off_template": "{\"devEui\": \"20202041272e0702\", \"confirmed\": false, \"fPort\": 15, \"object\": {\"red\": 0, \"blue\": 0, \"green\": 0, \"ontime\": 0, \"offtime\": 0}}",
+ "optimistic": true,
+ "state_topic": "application/ebc50d18-e6bb-4374-99f0-b3fb0930434f/device/20202041272e0702/event/up",
+ "state_template": "{% if value_json.object is defined and value_json.object.lastcolor_red is defined %}{{ 'on' if (value_json.object.lastcolor_red | int(0) + value_json.object.lastcolor_green | int(0) + value_json.object.lastcolor_blue | int(0)) > 0 else 'off' }}{% else %}{{ states(entity_id) }}{% endif %}",
+ "red_template": "{% if value_json.object is defined and value_json.object.lastcolor_red is defined %}{{ value_json.object.lastcolor_red }}{% endif %}",
+ "green_template": "{% if value_json.object is defined and value_json.object.lastcolor_red is defined %}{{ value_json.object.lastcolor_green }}{% endif %}",
+ "blue_template": "{% if value_json.object is defined and value_json.object.lastcolor_red is defined %}{{ value_json.object.lastcolor_blue }}{% endif %}",
+ "device": {
+  "identifiers": [
+   "chirpstack_busylight_20202041272e0702"
+  ],
+  "name": "Chill Zone Busylight",
+  "manufacturer": "Kuando",
+  "model": "Busylight IoT",
+  "serial_number": "20202041272e0702",
+  "suggested_area": "Chill Zone",
+  "configuration_url": "https://chirpstack.x.pmcd.io/#/tenants/46a76c4b-1ef1-4e3a-8d71-5ed314a2f719/applications/ebc50d18-e6bb-4374-99f0-b3fb0930434f/devices/20202041272e0702"
+ }
+}

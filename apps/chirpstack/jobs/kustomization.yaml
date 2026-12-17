@@ -7,6 +7,10 @@ configMapGenerator:
   - name: chirpstack-ha-discovery
     files:
       - retired-ids.txt
+      - ha-discovery/chirpstack_busylight_20202041272e0702_rssi.json
+      - ha-discovery/chirpstack_tbol100_e8e1e1000108ded3_battery.json
+      - ha-discovery/chirpstack_tbol100_e8e1e1000108ded3_rssi.json
+      - ha-discovery/chirpstack_tbol100_e8e1e1000108ded3_temperature.json
       - ha-discovery/chirpstack_tundra_647fda0000008837_battery.json
       - ha-discovery/chirpstack_tundra_647fda0000008837_humidity.json
       - ha-discovery/chirpstack_tundra_647fda0000008837_rssi.json
@@ -15,3 +19,5 @@ configMapGenerator:
       - ha-discovery/chirpstack_tundra_647fda0000008848_humidity.json
       - ha-discovery/chirpstack_tundra_647fda0000008848_rssi.json
       - ha-discovery/chirpstack_tundra_647fda0000008848_temperature.json
+      - ha-discovery/device_tracker.chirpstack_tbol100_e8e1e1000108ded3.json
+      - ha-discovery/light.chirpstack_busylight_20202041272e0702.json
