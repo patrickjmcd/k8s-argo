@@ -1,0 +1,792 @@
+{
+  "uid": "ha-lora-coverage",
+  "title": "Home Assistant — LoRa Coverage",
+  "description": "LoRaWAN tracker coverage: uplinks plotted by GPS position and signal strength.",
+  "tags": [
+    "home-assistant"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "timezone": "browser",
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "query",
+        "name": "tracker",
+        "label": "Tracker",
+        "datasource": {
+          "type": "postgres",
+          "uid": "ha-timescale"
+        },
+        "query": "SELECT DISTINCT entity_id FROM ltss WHERE time > now() - INTERVAL '30 days' AND entity_id LIKE 'device_tracker.%' AND attributes ? 'lora_fcnt' ORDER BY 1",
+        "definition": "SELECT DISTINCT entity_id FROM ltss WHERE time > now() - INTERVAL '30 days' AND entity_id LIKE 'device_tracker.%' AND attributes ? 'lora_fcnt' ORDER BY 1",
+        "refresh": 2,
+        "multi": false,
+        "includeAll": false,
+        "sort": 1,
+        "hide": 0,
+        "options": []
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "home-assistant"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true,
+      "title": "Home Assistant",
+      "icon": "external link"
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Uplinks received",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "ha-timescale"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "ha-timescale"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "WITH p AS (\n  SELECT time, (attributes->>'latitude')::float AS lat, (attributes->>'longitude')::float AS lon,\n         (attributes->>'gps_accuracy')::float AS accuracy, (attributes->>'lora_rssi')::float AS rssi,\n         (attributes->>'lora_snr')::float AS snr, (attributes->>'lora_fcnt')::bigint AS fcnt,\n         (attributes->>'lora_dr')::int AS dr, (attributes->>'gnss_fix')::boolean AS fix\n    FROM ltss\n   WHERE entity_id = '$tracker' AND $__timeFilter(time) AND attributes ? 'lora_fcnt'\n), g AS (\n  SELECT *, lag(fcnt) OVER (ORDER BY time) AS prev_fcnt, lag(time) OVER (ORDER BY time) AS prev_time,\n         lag(lat) OVER (ORDER BY time) AS prev_lat, lag(lon) OVER (ORDER BY time) AS prev_lon\n    FROM p\n)\nSELECT count(*) FROM g"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Missed uplinks",
+      "description": "Gaps in the frame counter: uplinks the gateway never heard.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "ha-timescale"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "ha-timescale"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "WITH p AS (\n  SELECT time, (attributes->>'latitude')::float AS lat, (attributes->>'longitude')::float AS lon,\n         (attributes->>'gps_accuracy')::float AS accuracy, (attributes->>'lora_rssi')::float AS rssi,\n         (attributes->>'lora_snr')::float AS snr, (attributes->>'lora_fcnt')::bigint AS fcnt,\n         (attributes->>'lora_dr')::int AS dr, (attributes->>'gnss_fix')::boolean AS fix\n    FROM ltss\n   WHERE entity_id = '$tracker' AND $__timeFilter(time) AND attributes ? 'lora_fcnt'\n), g AS (\n  SELECT *, lag(fcnt) OVER (ORDER BY time) AS prev_fcnt, lag(time) OVER (ORDER BY time) AS prev_time,\n         lag(lat) OVER (ORDER BY time) AS prev_lat, lag(lon) OVER (ORDER BY time) AS prev_lon\n    FROM p\n)\nSELECT coalesce(sum(greatest(coalesce(fcnt - prev_fcnt - 1, 0), 0)), 0) FROM g"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Delivery",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "ha-timescale"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "ha-timescale"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "WITH p AS (\n  SELECT time, (attributes->>'latitude')::float AS lat, (attributes->>'longitude')::float AS lon,\n         (attributes->>'gps_accuracy')::float AS accuracy, (attributes->>'lora_rssi')::float AS rssi,\n         (attributes->>'lora_snr')::float AS snr, (attributes->>'lora_fcnt')::bigint AS fcnt,\n         (attributes->>'lora_dr')::int AS dr, (attributes->>'gnss_fix')::boolean AS fix\n    FROM ltss\n   WHERE entity_id = '$tracker' AND $__timeFilter(time) AND attributes ? 'lora_fcnt'\n), g AS (\n  SELECT *, lag(fcnt) OVER (ORDER BY time) AS prev_fcnt, lag(time) OVER (ORDER BY time) AS prev_time,\n         lag(lat) OVER (ORDER BY time) AS prev_lat, lag(lon) OVER (ORDER BY time) AS prev_lon\n    FROM p\n)\nSELECT 100.0 * count(*) / nullif(count(*) + sum(greatest(coalesce(fcnt - prev_fcnt - 1, 0), 0)), 0) FROM g"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "green",
+                "value": 95
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "With GPS fix",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "ha-timescale"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "ha-timescale"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "WITH p AS (\n  SELECT time, (attributes->>'latitude')::float AS lat, (attributes->>'longitude')::float AS lon,\n         (attributes->>'gps_accuracy')::float AS accuracy, (attributes->>'lora_rssi')::float AS rssi,\n         (attributes->>'lora_snr')::float AS snr, (attributes->>'lora_fcnt')::bigint AS fcnt,\n         (attributes->>'lora_dr')::int AS dr, (attributes->>'gnss_fix')::boolean AS fix\n    FROM ltss\n   WHERE entity_id = '$tracker' AND $__timeFilter(time) AND attributes ? 'lora_fcnt'\n), g AS (\n  SELECT *, lag(fcnt) OVER (ORDER BY time) AS prev_fcnt, lag(time) OVER (ORDER BY time) AS prev_time,\n         lag(lat) OVER (ORDER BY time) AS prev_lat, lag(lon) OVER (ORDER BY time) AS prev_lon\n    FROM p\n)\nSELECT 100.0 * count(*) FILTER (WHERE fix) / nullif(count(*), 0) FROM g"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "green",
+                "value": 90
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Weakest RSSI",
+      "description": "Around -120 dBm (or SNR below about -15 dB at the slowest data rate) is the edge.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "ha-timescale"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "ha-timescale"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "WITH p AS (\n  SELECT time, (attributes->>'latitude')::float AS lat, (attributes->>'longitude')::float AS lon,\n         (attributes->>'gps_accuracy')::float AS accuracy, (attributes->>'lora_rssi')::float AS rssi,\n         (attributes->>'lora_snr')::float AS snr, (attributes->>'lora_fcnt')::bigint AS fcnt,\n         (attributes->>'lora_dr')::int AS dr, (attributes->>'gnss_fix')::boolean AS fix\n    FROM ltss\n   WHERE entity_id = '$tracker' AND $__timeFilter(time) AND attributes ? 'lora_fcnt'\n), g AS (\n  SELECT *, lag(fcnt) OVER (ORDER BY time) AS prev_fcnt, lag(time) OVER (ORDER BY time) AS prev_time,\n         lag(lat) OVER (ORDER BY time) AS prev_lat, lag(lon) OVER (ORDER BY time) AS prev_lon\n    FROM p\n)\nSELECT min(rssi) FROM g"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": -120
+              },
+              {
+                "color": "yellow",
+                "value": -110
+              },
+              {
+                "color": "green",
+                "value": -100
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Weakest SNR",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "ha-timescale"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "ha-timescale"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "WITH p AS (\n  SELECT time, (attributes->>'latitude')::float AS lat, (attributes->>'longitude')::float AS lon,\n         (attributes->>'gps_accuracy')::float AS accuracy, (attributes->>'lora_rssi')::float AS rssi,\n         (attributes->>'lora_snr')::float AS snr, (attributes->>'lora_fcnt')::bigint AS fcnt,\n         (attributes->>'lora_dr')::int AS dr, (attributes->>'gnss_fix')::boolean AS fix\n    FROM ltss\n   WHERE entity_id = '$tracker' AND $__timeFilter(time) AND attributes ? 'lora_fcnt'\n), g AS (\n  SELECT *, lag(fcnt) OVER (ORDER BY time) AS prev_fcnt, lag(time) OVER (ORDER BY time) AS prev_time,\n         lag(lat) OVER (ORDER BY time) AS prev_lat, lag(lon) OVER (ORDER BY time) AS prev_lon\n    FROM p\n)\nSELECT min(snr) FROM g"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dB",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": -15
+              },
+              {
+                "color": "yellow",
+                "value": -7
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "geomap",
+      "title": "Coverage (GPS fixes, colored by RSSI)",
+      "description": "Each dot is one received uplink with a GPS fix. Green above -100 dBm, yellow to -110, orange to -120, red below. Gaps along a route are where uplinks were lost (see the table).",
+      "datasource": {
+        "type": "postgres",
+        "uid": "ha-timescale"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "ha-timescale"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "WITH p AS (\n  SELECT time, (attributes->>'latitude')::float AS lat, (attributes->>'longitude')::float AS lon,\n         (attributes->>'gps_accuracy')::float AS accuracy, (attributes->>'lora_rssi')::float AS rssi,\n         (attributes->>'lora_snr')::float AS snr, (attributes->>'lora_fcnt')::bigint AS fcnt,\n         (attributes->>'lora_dr')::int AS dr, (attributes->>'gnss_fix')::boolean AS fix\n    FROM ltss\n   WHERE entity_id = '$tracker' AND $__timeFilter(time) AND attributes ? 'lora_fcnt'\n), g AS (\n  SELECT *, lag(fcnt) OVER (ORDER BY time) AS prev_fcnt, lag(time) OVER (ORDER BY time) AS prev_time,\n         lag(lat) OVER (ORDER BY time) AS prev_lat, lag(lon) OVER (ORDER BY time) AS prev_lon\n    FROM p\n)\nSELECT time, lat, lon, rssi, snr, dr, accuracy, fcnt FROM g WHERE fix AND lat IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": -120
+              },
+              {
+                "color": "yellow",
+                "value": -110
+              },
+              {
+                "color": "green",
+                "value": -100
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "view": {
+          "id": "fit",
+          "allLayers": true,
+          "padding": 10
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true,
+          "showScale": true
+        },
+        "basemap": {
+          "type": "default",
+          "name": "Basemap"
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Uplinks",
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "lat",
+              "longitude": "lon"
+            },
+            "config": {
+              "showLegend": true,
+              "style": {
+                "color": {
+                  "field": "rssi",
+                  "fixed": "green"
+                },
+                "size": {
+                  "fixed": 7
+                },
+                "opacity": 0.85,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                }
+              }
+            }
+          }
+        ],
+        "tooltip": {
+          "mode": "details"
+        }
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 16
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "RSSI",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "ha-timescale"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "ha-timescale"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "WITH p AS (\n  SELECT time, (attributes->>'latitude')::float AS lat, (attributes->>'longitude')::float AS lon,\n         (attributes->>'gps_accuracy')::float AS accuracy, (attributes->>'lora_rssi')::float AS rssi,\n         (attributes->>'lora_snr')::float AS snr, (attributes->>'lora_fcnt')::bigint AS fcnt,\n         (attributes->>'lora_dr')::int AS dr, (attributes->>'gnss_fix')::boolean AS fix\n    FROM ltss\n   WHERE entity_id = '$tracker' AND $__timeFilter(time) AND attributes ? 'lora_fcnt'\n), g AS (\n  SELECT *, lag(fcnt) OVER (ORDER BY time) AS prev_fcnt, lag(time) OVER (ORDER BY time) AS prev_time,\n         lag(lat) OVER (ORDER BY time) AS prev_lat, lag(lon) OVER (ORDER BY time) AS prev_lon\n    FROM p\n)\nSELECT time, rssi AS \"RSSI\" FROM g ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": null,
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "barAlignment": -1
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "SNR",
+      "description": "",
+      "datasource": {
+        "type": "postgres",
+        "uid": "ha-timescale"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "ha-timescale"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "WITH p AS (\n  SELECT time, (attributes->>'latitude')::float AS lat, (attributes->>'longitude')::float AS lon,\n         (attributes->>'gps_accuracy')::float AS accuracy, (attributes->>'lora_rssi')::float AS rssi,\n         (attributes->>'lora_snr')::float AS snr, (attributes->>'lora_fcnt')::bigint AS fcnt,\n         (attributes->>'lora_dr')::int AS dr, (attributes->>'gnss_fix')::boolean AS fix\n    FROM ltss\n   WHERE entity_id = '$tracker' AND $__timeFilter(time) AND attributes ? 'lora_fcnt'\n), g AS (\n  SELECT *, lag(fcnt) OVER (ORDER BY time) AS prev_fcnt, lag(time) OVER (ORDER BY time) AS prev_time,\n         lag(lat) OVER (ORDER BY time) AS prev_lat, lag(lon) OVER (ORDER BY time) AS prev_lon\n    FROM p\n)\nSELECT time, snr AS \"SNR\" FROM g ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dB",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": null,
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "barAlignment": -1
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "min",
+            "max",
+            "mean"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true,
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Signal lost",
+      "description": "Stretches where uplinks were missed, with the last position heard before each gap.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "ha-timescale"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "ha-timescale"
+          },
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "WITH p AS (\n  SELECT time, (attributes->>'latitude')::float AS lat, (attributes->>'longitude')::float AS lon,\n         (attributes->>'gps_accuracy')::float AS accuracy, (attributes->>'lora_rssi')::float AS rssi,\n         (attributes->>'lora_snr')::float AS snr, (attributes->>'lora_fcnt')::bigint AS fcnt,\n         (attributes->>'lora_dr')::int AS dr, (attributes->>'gnss_fix')::boolean AS fix\n    FROM ltss\n   WHERE entity_id = '$tracker' AND $__timeFilter(time) AND attributes ? 'lora_fcnt'\n), g AS (\n  SELECT *, lag(fcnt) OVER (ORDER BY time) AS prev_fcnt, lag(time) OVER (ORDER BY time) AS prev_time,\n         lag(lat) OVER (ORDER BY time) AS prev_lat, lag(lon) OVER (ORDER BY time) AS prev_lon\n    FROM p\n)\nSELECT prev_time AS \"Last heard\", time AS \"Heard again\",\n       greatest(coalesce(fcnt - prev_fcnt - 1, 0), 0) AS \"Missed\", round(prev_lat::numeric, 5) AS \"Last lat\",\n       round(prev_lon::numeric, 5) AS \"Last lon\"\n  FROM g WHERE greatest(coalesce(fcnt - prev_fcnt - 1, 0), 0) > 0 ORDER BY 1 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": []
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 8
+      }
+    }
+  ]
+}

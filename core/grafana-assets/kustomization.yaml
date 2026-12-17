@@ -87,3 +87,6 @@ configMapGenerator:
   - name: grafana-dashboard-ha-explorer
     files:
       - dashboards/ha-explorer.json
+  - name: grafana-dashboard-ha-lora-coverage
+    files:
+      - dashboards/ha-lora-coverage.json

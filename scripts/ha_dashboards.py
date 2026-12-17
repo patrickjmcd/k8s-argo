@@ -602,9 +602,95 @@ def explorer():
                      variables=variables)
 
 
+# --------------------------------------------------------------- LoRa coverage
+# LoRaWAN trackers (apps/chirpstack HA discovery): each uplink sets lora_*
+# attributes on the device_tracker, so LTSS stores one row per uplink.
+# gnss_fix=false rows keep the last position, so the map only plots fixes.
+LORA_PTS = (
+    "WITH p AS (\n"
+    "  SELECT time, (attributes->>'latitude')::float AS lat, (attributes->>'longitude')::float AS lon,\n"
+    "         (attributes->>'gps_accuracy')::float AS accuracy, (attributes->>'lora_rssi')::float AS rssi,\n"
+    "         (attributes->>'lora_snr')::float AS snr, (attributes->>'lora_fcnt')::bigint AS fcnt,\n"
+    "         (attributes->>'lora_dr')::int AS dr, (attributes->>'gnss_fix')::boolean AS fix\n"
+    "    FROM ltss\n"
+    "   WHERE entity_id = '$tracker' AND $__timeFilter(time) AND attributes ? 'lora_fcnt'\n"
+    "), g AS (\n"
+    "  SELECT *, lag(fcnt) OVER (ORDER BY time) AS prev_fcnt, lag(time) OVER (ORDER BY time) AS prev_time,\n"
+    "         lag(lat) OVER (ORDER BY time) AS prev_lat, lag(lon) OVER (ORDER BY time) AS prev_lon\n"
+    "    FROM p\n"
+    ")\n"
+)
+# fcnt drops back on a rejoin; only forward jumps count as missed uplinks.
+LORA_MISSED = "greatest(coalesce(fcnt - prev_fcnt - 1, 0), 0)"
+RSSI_THR = thresholds("red", (-120, "orange"), (-110, "yellow"), (-100, "green"))
+SNR_THR = thresholds("red", (-15, "orange"), (-7, "yellow"), (0, "green"))
+
+
+def geomap(title, sql, desc=""):
+    return {
+        "type": "geomap", "title": title, "description": desc, "datasource": DS,
+        "targets": [target(sql, "table")],
+        "fieldConfig": {"defaults": {"unit": "dBm", "thresholds": RSSI_THR, "color": {"mode": "thresholds"}},
+                        "overrides": []},
+        "options": {
+            "view": {"id": "fit", "allLayers": True, "padding": 10},
+            "controls": {"showZoom": True, "mouseWheelZoom": True, "showScale": True},
+            "basemap": {"type": "default", "name": "Basemap"},
+            "layers": [{
+                "type": "markers", "name": "Uplinks", "tooltip": True,
+                "location": {"mode": "coords", "latitude": "lat", "longitude": "lon"},
+                "config": {"showLegend": True, "style": {
+                    "color": {"field": "rssi", "fixed": "green"}, "size": {"fixed": 7},
+                    "opacity": 0.85, "symbol": {"mode": "fixed", "fixed": "img/icons/marker/circle.svg"}}},
+            }],
+            "tooltip": {"mode": "details"},
+        },
+    }
+
+
+def lora_coverage():
+    b = Board()
+    q = ("SELECT DISTINCT entity_id FROM ltss WHERE time > now() - INTERVAL '30 days'"
+         " AND entity_id LIKE 'device_tracker.%' AND attributes ? 'lora_fcnt' ORDER BY 1")
+    variables = [{"type": "query", "name": "tracker", "label": "Tracker", "datasource": DS, "query": q,
+                  "definition": q, "refresh": 2, "multi": False, "includeAll": False, "sort": 1,
+                  "hide": 0, "options": []}]
+    b.add(stat("Uplinks received", LORA_PTS + "SELECT count(*) FROM g", "none"), 4, 4)
+    b.add(stat("Missed uplinks", LORA_PTS + f"SELECT coalesce(sum({LORA_MISSED}), 0) FROM g", "none",
+               thresholds("green", (1, "orange"), (10, "red")),
+               desc="Gaps in the frame counter: uplinks the gateway never heard."), 4, 4)
+    b.add(stat("Delivery", LORA_PTS + f"SELECT 100.0 * count(*) / nullif(count(*) + sum({LORA_MISSED}), 0) FROM g",
+               "percent", thresholds("red", (80, "orange"), (95, "green")), decimals=1), 4, 4)
+    b.add(stat("With GPS fix", LORA_PTS + "SELECT 100.0 * count(*) FILTER (WHERE fix) / nullif(count(*), 0) FROM g",
+               "percent", thresholds("red", (50, "orange"), (90, "green")), decimals=0), 4, 4)
+    b.add(stat("Weakest RSSI", LORA_PTS + "SELECT min(rssi) FROM g", "dBm", RSSI_THR, decimals=0,
+               desc="Around -120 dBm (or SNR below about -15 dB at the slowest data rate) is the edge."), 4, 4)
+    b.add(stat("Weakest SNR", LORA_PTS + "SELECT min(snr) FROM g", "dB", SNR_THR, decimals=1), 4, 4)
+    b.add(geomap("Coverage (GPS fixes, colored by RSSI)",
+                 LORA_PTS + "SELECT time, lat, lon, rssi, snr, dr, accuracy, fcnt FROM g WHERE fix AND lat IS NOT NULL",
+                 desc="Each dot is one received uplink with a GPS fix. Green above -100 dBm, yellow to -110, "
+                      "orange to -120, red below. Gaps along a route are where uplinks were lost (see the table)."),
+          24, 16)
+    b.add(timeseries("RSSI", LORA_PTS + "SELECT time, rssi AS \"RSSI\" FROM g ORDER BY 1", "dBm",
+                     interp="linear"), 12, 8)
+    b.add(timeseries("SNR", LORA_PTS + "SELECT time, snr AS \"SNR\" FROM g ORDER BY 1", "dB",
+                     interp="linear"), 12, 8)
+    b.add(table("Signal lost",
+                LORA_PTS + f"SELECT prev_time AS \"Last heard\", time AS \"Heard again\",\n"
+                f"       {LORA_MISSED} AS \"Missed\", round(prev_lat::numeric, 5) AS \"Last lat\",\n"
+                f"       round(prev_lon::numeric, 5) AS \"Last lon\"\n"
+                f"  FROM g WHERE {LORA_MISSED} > 0 ORDER BY 1 DESC",
+                desc="Stretches where uplinks were missed, with the last position heard before each gap."),
+          24, 8)
+    return dashboard("ha-lora-coverage", "Home Assistant — LoRa Coverage", b,
+                     "LoRaWAN tracker coverage: uplinks plotted by GPS position and signal strength.",
+                     variables=variables, time="now-6h")
+
+
 def main():
     for name, build in [("overview", overview), ("climate", climate), ("energy", energy),
-                        ("activity", activity), ("devices", devices), ("explorer", explorer)]:
+                        ("activity", activity), ("devices", devices), ("explorer", explorer),
+                        ("lora-coverage", lora_coverage)]:
         path = OUT / f"ha-{name}.json"
         path.write_text(json.dumps(build(), indent=2, ensure_ascii=False) + "\n")
         print(f"wrote {path.relative_to(OUT.parent.parent.parent)}")
