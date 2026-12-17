@@ -661,13 +661,14 @@ def lora_coverage():
                desc="Gaps in the frame counter: uplinks the gateway never heard."), 4, 4)
     b.add(stat("Delivery", LORA_PTS + f"SELECT 100.0 * count(*) / nullif(count(*) + sum({LORA_MISSED}), 0) FROM g",
                "percent", thresholds("red", (80, "orange"), (95, "green")), decimals=1), 4, 4)
-    b.add(stat("With GPS fix", LORA_PTS + "SELECT 100.0 * count(*) FILTER (WHERE fix) / nullif(count(*), 0) FROM g",
+    b.add(stat("With GPS fix", LORA_PTS + "SELECT 100.0 * count(*) FILTER (WHERE fix AND NOT (lat = 0 AND lon = 0)) / nullif(count(*), 0) FROM g",
                "percent", thresholds("red", (50, "orange"), (90, "green")), decimals=0), 4, 4)
     b.add(stat("Weakest RSSI", LORA_PTS + "SELECT min(rssi) FROM g", "dBm", RSSI_THR, decimals=0,
                desc="Around -120 dBm (or SNR below about -15 dB at the slowest data rate) is the edge."), 4, 4)
     b.add(stat("Weakest SNR", LORA_PTS + "SELECT min(snr) FROM g", "dB", SNR_THR, decimals=1), 4, 4)
     b.add(geomap("Coverage (GPS fixes, colored by RSSI)",
-                 LORA_PTS + "SELECT time, lat, lon, rssi, snr, dr, accuracy, fcnt FROM g WHERE fix AND lat IS NOT NULL",
+                 LORA_PTS + "SELECT time, lat, lon, rssi, snr, dr, accuracy, fcnt FROM g\n"
+                 "WHERE fix AND lat IS NOT NULL AND NOT (lat = 0 AND lon = 0)",
                  desc="Each dot is one received uplink with a GPS fix. Green above -100 dBm, yellow to -110, "
                       "orange to -120, red below. Gaps along a route are where uplinks were lost (see the table)."),
           24, 16)
