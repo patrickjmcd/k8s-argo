@@ -4,7 +4,7 @@ metadata:
   name: unifi-mcp
   namespace: default
 spec:
-  image: ghcr.io/sirkirby/unifi-network-mcp:0.59.0
+  image: ghcr.io/sirkirby/unifi-network-mcp:0.60.0
   port: 3000
   resources:
     cpuRequest: 15m
