@@ -40,6 +40,12 @@ spec:
     # A ${VAR} reference Keystone resolves itself, so the key stays in the
     # 1Password Secret below.
     KEYSTONE_VISION_API_KEY: "${ANTHROPIC_API_KEY}"
+    # Describe outdoor cameras only: backyard/driveway, front porch
+    # (doorbell), front yard. The three indoor cameras (living room and two
+    # kids' bedrooms) were ~90% of the volume, and their descriptions stay
+    # out of Protect's history and Anthropic's API this way. Applies to
+    # captions and Protect's per-image requests; faces and LPR are separate.
+    KEYSTONE_VISION_ALLOWED_CAMERAS: "669f182601e18003e400a0f5,6578f56d03cc9303e402683c,65e35e34008e7003e40630a9"
     KEYSTONE_FACES_ENABLED: "true"
     KEYSTONE_LPR_ENABLED: "true"
     KEYSTONE_STT_ENABLED: "true"
