@@ -70,6 +70,17 @@ spec:
     # every node's overlay flips at once - not worth it, so it stays.
     # https://docs.cilium.io/en/stable/installation/k8s-install-migration/
     tunnelPort: 8473
+    # Pod traffic between nodes goes over WireGuard (UDP 51871) instead of
+    # plain VXLAN on the LAN. Every node kernel ships the module (Pi 4/5 rpt,
+    # Debian 13, Ubuntu). Cilium lowers the route MTU itself (1450 -> 1405),
+    # so pods need no change. Node-to-node host traffic stays unencrypted
+    # (nodeEncryption off). The chart doesn't restart the agents when this
+    # changes (rollOutCiliumPods is off): after flipping it, run
+    # `kubectl -n kube-system rollout restart ds/cilium`. Expect a few seconds
+    # of cross-node drops per node while the agents roll.
+    encryption:
+      enabled: true
+      type: wireguard
     # Phase 1 KEEPS kube-proxy. Do not flip this to true without also
     # starting k3s with --disable-kube-proxy and setting k8sServiceHost
     # / k8sServicePort so the agents can still reach the API server.
