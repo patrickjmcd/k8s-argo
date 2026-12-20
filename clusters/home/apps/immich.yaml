@@ -110,6 +110,14 @@ spec:
                   memory: 1500Mi
                 limits:
                   memory: 4Gi
+      # Immich v4 expects /cache in the server (ephemeral, re-downloadable
+      # data such as reverse-geocoding), so an emptyDir is enough.
+      persistence:
+        cache:
+          enabled: true
+          type: emptyDir
+          globalMounts:
+            - path: /cache
     machine-learning:
       enabled: true
       defaultPodOptions:
@@ -145,6 +153,9 @@ spec:
       persistence:
         cache:
           enabled: true
+          # The chart defaults to emptyDir; without this the storageClass
+          # below is ignored and models re-download on every restart.
+          type: persistentVolumeClaim
           size: 10Gi
           # Longhorn can't attach on the tainted media-server node (no longhorn
           # daemonset there); NFS from the UNAS works on every node.
