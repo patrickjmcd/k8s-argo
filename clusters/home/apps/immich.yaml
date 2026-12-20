@@ -153,9 +153,9 @@ spec:
       persistence:
         cache:
           enabled: true
-          # The chart defaults to emptyDir; without this the storageClass
-          # below is ignored and models re-download on every restart.
-          type: persistentVolumeClaim
+          # Stays the chart's default emptyDir (storageClass below is unused):
+          # a PVC on nfs-csi failed with "access denied by server" from
+          # media-server (Dec 2026), so models re-download on restart.
           size: 10Gi
           # Longhorn can't attach on the tainted media-server node (no longhorn
           # daemonset there); NFS from the UNAS works on every node.
