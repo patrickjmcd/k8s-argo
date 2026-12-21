@@ -10,6 +10,7 @@ resources:
   - service.yaml
   - service-ssh.yaml
   - httproute.yaml
+  - dnsendpoint.yaml
 configMapGenerator:
   - name: gitea-bootstrap
     files:

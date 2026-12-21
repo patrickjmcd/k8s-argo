@@ -9,3 +9,4 @@ resources:
   - monitor-service.yaml
   - httproute.yaml
   - metrics.yaml
+  - dnsendpoint.yaml

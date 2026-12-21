@@ -1,0 +1,19 @@
+# Public record for git-ssh.x.pmcd.io -> 192.168.8.210 (service-ssh.yaml), so it resolves right off-LAN
+# (work VPN, Tailscale DNS) instead of falling into the hand-made
+# *.x.pmcd.io wildcard (Traefik, .200). Keep in step with the Pi-holes
+# (apps/pihole/configmap-local-dns.yaml, pihole2). Not proxied: the target
+# is a LAN address. external-dns is upsert-only: deleting this leaves the
+# record in Cloudflare.
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: gitea-ssh
+spec:
+  endpoints:
+    - dnsName: git-ssh.x.pmcd.io
+      recordType: A
+      targets:
+        - 192.168.8.210
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"
