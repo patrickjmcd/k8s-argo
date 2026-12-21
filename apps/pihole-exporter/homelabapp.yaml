@@ -25,11 +25,25 @@ spec:
       failureThreshold: 12
   route:
     enabled: false
+  # Scrapes two Pi-holes; the comma-separated lists must stay in the same
+  # order. The hostname becomes the `hostname` label Home Assistant keys on.
+  # 1Password item Kubernetes/pihole-exporter holds one field per Pi-hole
+  # (PIHOLE_PASSWORD, PIHOLE2_PASSWORD), mounted as files so the passwords
+  # are never joined into one value.
   onePassword:
     enabled: true
+    envFrom: false
   env:
-    PIHOLE_HOSTNAME: pihole-web
-    PIHOLE_PORT: '80'
+    PIHOLE_HOSTNAME: pihole-web,192.168.8.254
+    PIHOLE_PORT: '80,80'
+    PIHOLE_PASSWORD_FILE: /etc/pihole-exporter/PIHOLE_PASSWORD,/etc/pihole-exporter/PIHOLE2_PASSWORD
     PORT: '9617'
+  extraVolumes:
+    - name: passwords
+      secret: pihole-exporter-1pw  # security-agent: ignore (Secret name)
+  extraVolumeMounts:
+    - name: passwords
+      mountPath: /etc/pihole-exporter
+      readOnly: true
   serviceMonitor:
     enabled: true
