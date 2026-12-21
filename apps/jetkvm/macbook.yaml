@@ -1,0 +1,49 @@
+# JetKVM on the Remote Access VLAN (UniFi DHCP reservation 192.168.6.44).
+# Traefik terminates TLS with the *.remote.pmcd.io cert; UniFi DNS points
+# kvm-macbook.remote.pmcd.io at the gateway (192.168.8.200).
+apiVersion: v1
+kind: Service
+metadata:
+  name: kvm-macbook
+  namespace: jetkvm
+spec:
+  clusterIP: None
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 80
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: kvm-macbook
+  namespace: jetkvm
+  labels:
+    kubernetes.io/service-name: kvm-macbook
+addressType: IPv4
+endpoints:
+  - addresses:
+      - 192.168.6.44
+    conditions:
+      ready: true
+ports:
+  - name: http
+    port: 80
+    protocol: TCP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kvm-macbook
+  namespace: jetkvm
+spec:
+  parentRefs:
+    - name: traefik-gateway
+      namespace: default
+  hostnames:
+    - kvm-macbook.remote.pmcd.io
+  rules:
+    - backendRefs:
+        - name: kvm-macbook
+          port: 80

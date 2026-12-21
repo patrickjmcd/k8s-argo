@@ -9,6 +9,7 @@ spec:
   dnsNames:
     - "pmcd.io"
     - "*.x.pmcd.io"
+    - "*.remote.pmcd.io"
     - "*.pmcd.io"
   issuerRef:
     name: letsencrypt-prod

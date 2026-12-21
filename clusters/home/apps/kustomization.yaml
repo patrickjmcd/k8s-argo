@@ -31,6 +31,7 @@ resources:
   - chirpstack-jobs.yaml
   - tracearr.yaml
   - homebridge.yaml
+  - jetkvm.yaml
   - keystone.yaml
   - sonos-analyzer.yaml
   - sonos-exporter.yaml
