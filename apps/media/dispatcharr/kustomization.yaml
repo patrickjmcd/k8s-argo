@@ -14,4 +14,4 @@ resources:
 images:
   - name: dispatcharr
     newName: ghcr.io/dispatcharr/dispatcharr
-    newTag: 0.34.1
+    newTag: 0.35.0
