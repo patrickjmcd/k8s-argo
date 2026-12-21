@@ -171,9 +171,6 @@ spec:
                     title: Media Services
                     sites:
                       # BEGIN GLANCE-GENERATED:Media Services
-                      - title: Agregarr
-                        url: https://agregarr.x.pmcd.io
-                        alt-status-codes: [401]
                       - title: Aurral
                         url: https://aurral.x.pmcd.io
                         alt-status-codes: [401]
@@ -796,8 +793,6 @@ spec:
                             url: https://bazarr.x.pmcd.io
                           - title: Prowlarr
                             url: https://prowlarr.x.pmcd.io
-                          - title: Agregarr
-                            url: https://agregarr.x.pmcd.io
                           - title: SABnzbd
                             url: https://sabnzbd.x.pmcd.io
                           - title: Dispatcharr

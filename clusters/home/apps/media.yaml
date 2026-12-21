@@ -18,7 +18,6 @@ spec:
     - app: jellyfin
     - app: lidarr
     - app: sabnzbd
-    - app: kometa
     - app: youtarr
     - app: dispatcharr
     - app: ersatztv
@@ -26,7 +25,6 @@ spec:
     - app: radarr
     - app: sonarr
     - app: prowlarr
-    - app: agregarr
     - app: hdhr2xmltv
     - app: concertarr
     - app: recyclarr
