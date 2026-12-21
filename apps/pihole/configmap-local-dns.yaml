@@ -5,6 +5,9 @@ metadata:
 data:
   local-dns.conf: |
     address=/x.pmcd.io/192.168.8.200
+    # Remote Access VLAN devices proxied by Traefik (apps/jetkvm), e.g.
+    # kvm-mediaserver.remote.pmcd.io. Matches the UniFi gateway's records.
+    address=/remote.pmcd.io/192.168.8.200
     # NATS runs on its own MetalLB LoadBalancer, not Traefik — override the
     # wildcard for just this name (dnsmasq resolves by longest match).
     address=/nats.x.pmcd.io/192.168.8.205
