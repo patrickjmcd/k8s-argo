@@ -15,5 +15,5 @@ spec:
       targets:
         - 192.168.8.200
       providerSpecific:
-        - name: external-dns.alpha.kubernetes.io/cloudflare-proxied
+        - name: cloudflare/proxied
           value: "false"
