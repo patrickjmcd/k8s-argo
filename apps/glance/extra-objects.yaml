@@ -33,14 +33,6 @@ spec:
 apiVersion: onepassword.com/v1
 kind: OnePasswordItem
 metadata:
-  name: glance-tautulli-1pw
-  namespace: default
-spec:
-  itemPath: vaults/Kubernetes/items/tautulli
----
-apiVersion: onepassword.com/v1
-kind: OnePasswordItem
-metadata:
   name: glance-navidrome-1pw
   namespace: default
 spec:

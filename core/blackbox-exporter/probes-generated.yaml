@@ -27,7 +27,6 @@ spec:
         - https://jellyfin.x.pmcd.io
         - https://koito.x.pmcd.io
         - https://lidarr.x.pmcd.io
-        - https://maintainerr.x.pmcd.io
         - https://multi-scrobbler.x.pmcd.io
         - https://navidrome.x.pmcd.io
         - https://prowlarr.x.pmcd.io
@@ -39,9 +38,7 @@ spec:
         - https://sonarr.x.pmcd.io
         - https://sportarr.x.pmcd.io
         - https://subwave.x.pmcd.io
-        - https://tautulli.x.pmcd.io
         - https://tracearr.x.pmcd.io
-        - https://watchstate.x.pmcd.io
         - https://youtarr.x.pmcd.io
 ---
 apiVersion: monitoring.coreos.com/v1

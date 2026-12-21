@@ -22,7 +22,6 @@ spec:
     - app: youtarr
     - app: dispatcharr
     - app: ersatztv
-    - app: tautulli
     - app: seerr
     - app: radarr
     - app: sonarr
@@ -41,8 +40,6 @@ spec:
     - app: aurral
     - app: calibre-web
     - app: shelfmark
-    - app: maintainerr
-    - app: watchstate
     - app: koito
     - app: multi-scrobbler
     - app: silo

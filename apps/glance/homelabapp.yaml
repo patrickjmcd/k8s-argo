@@ -29,7 +29,6 @@ spec:
   - glance-radarr-1pw
   - glance-sonarr-1pw
   - glance-seerr-1pw
-  - glance-tautulli-1pw
   - glance-navidrome-1pw
   configMap:
     enabled: true
@@ -196,9 +195,6 @@ spec:
                       - title: Lidarr
                         url: https://lidarr.x.pmcd.io
                         alt-status-codes: [401]
-                      - title: Maintainerr
-                        url: https://maintainerr.x.pmcd.io
-                        alt-status-codes: [401]
                       - title: Navidrome
                         url: https://navidrome.x.pmcd.io
                         alt-status-codes: [401]
@@ -229,14 +225,8 @@ spec:
                       - title: Subwave
                         url: https://subwave.x.pmcd.io
                         alt-status-codes: [401]
-                      - title: Tautulli
-                        url: https://tautulli.x.pmcd.io
-                        alt-status-codes: [401]
                       - title: Tracearr
                         url: https://tracearr.x.pmcd.io
-                        alt-status-codes: [401]
-                      - title: WatchState
-                        url: https://watchstate.x.pmcd.io
                         alt-status-codes: [401]
                       - title: Youtarr
                         url: https://youtarr.x.pmcd.io
@@ -319,39 +309,27 @@ spec:
                         <div class="widget-all-clear"></div>
                       {{ end }}
 
-                  # Subsonic answers 200 even when auth fails, so check its status
-                  # or a bad password would just look like nothing is playing.
+                  # Music only: the Plex half came from Tautulli, removed Dec 2026
+                  # (Tracearr has the Plex history). Subsonic answers 200 even
+                  # when auth fails, so check its status or a bad password would
+                  # just look like nothing is playing.
                   - type: custom-api
                     title: Now Playing
                     cache: 1m
-                    url: http://tautulli.media.svc.cluster.local/api/v2
+                    url: http://navidrome.media.svc.cluster.local/rest/getNowPlaying.view
                     parameters:
-                      apikey: ${TAUTULLI_API_KEY}
-                      cmd: get_activity
-                    subrequests:
-                      navidrome:
-                        url: http://navidrome.media.svc.cluster.local/rest/getNowPlaying.view
-                        parameters:
-                          u: ${NAVIDROME_USER}
-                          p: ${NAVIDROME_PASSWORD}
-                          v: 1.16.1
-                          c: glance
-                          f: json
+                      u: ${NAVIDROME_USER}
+                      p: ${NAVIDROME_PASSWORD}
+                      v: 1.16.1
+                      c: glance
+                      f: json
                     template: |
                       {{ $any := false }}
-                      {{ range .JSON.Array "response.data.sessions" }}
+                      {{ if ne (.JSON.String "subsonic-response.status") "ok" }}
                         {{ $any = true }}
-                        <div class="flex justify-between" title="{{ .String "player" }}, {{ .String "state" }}, {{ .String "transcode_decision" }}">
-                          <span class="color-highlight text-truncate">{{ .String "full_title" }}</span>
-                          <span class="color-subdue" style="margin-left: 1rem">{{ .String "friendly_name" }}</span>
-                        </div>
+                        <div class="color-negative">Navidrome: {{ .JSON.String "subsonic-response.error.message" }}</div>
                       {{ end }}
-                      {{ $music := (.Subrequest "navidrome").JSON }}
-                      {{ if ne ($music.String "subsonic-response.status") "ok" }}
-                        {{ $any = true }}
-                        <div class="color-negative">Navidrome: {{ $music.String "subsonic-response.error.message" }}</div>
-                      {{ end }}
-                      {{ range $music.Array "subsonic-response.nowPlaying.entry" }}
+                      {{ range .JSON.Array "subsonic-response.nowPlaying.entry" }}
                         {{ $any = true }}
                         <div class="flex justify-between" title="{{ .String "album" }}, {{ .String "playerName" }}">
                           <span class="color-highlight text-truncate">{{ .String "artist" }} - {{ .String "title" }}</span>
@@ -780,8 +758,6 @@ spec:
                             url: https://jellyfin.x.pmcd.io
                           - title: Seerr (Requests)
                             url: https://requests.x.pmcd.io
-                          - title: Tautulli
-                            url: https://tautulli.x.pmcd.io
                           - title: Tracearr
                             url: https://tracearr.x.pmcd.io
                           - title: Sportarr

@@ -24,7 +24,7 @@ schema, unused by kro itself); the hostname is spec.route.hostnames[0]:
   spec:
     glance:
       monitor: true
-      title: "Tautulli"  # optional
+      title: "Navidrome"  # optional
       group: "Services"  # optional
 
 Generated sites are spliced between marker comments in apps/glance/homelabapp.yaml:
