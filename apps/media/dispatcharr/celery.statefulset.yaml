@@ -139,4 +139,4 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: smb-dispatcharr-claim
+            claimName: longhorn-dispatcharr-data

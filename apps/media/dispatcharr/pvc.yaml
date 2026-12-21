@@ -1,0 +1,23 @@
+# Dispatcharr's /data: JWT signing key, installed plugins, logo cache, logs
+# (a few MB; channels, streams and settings live in shared-postgres). Was the
+# UNAS SMB share (storage.yaml), where flock and chmod fail: plugin reload
+# locks errored and nginx could not cache logos. ReadWriteMany because the web
+# Deployment and the celery StatefulSet both mount it; Longhorn serves RWX over
+# NFS from a share-manager pod, which supports locks.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: longhorn-dispatcharr-data
+  namespace: media
+  labels:
+    recurring-job-group.longhorn.io/b2-backup: enabled
+    recurring-job.longhorn.io/source: enabled
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 2Gi
