@@ -213,6 +213,9 @@ spec:
                       - title: Shelfmark
                         url: https://shelfmark.x.pmcd.io
                         alt-status-codes: [401]
+                      - title: Silo
+                        url: https://silo.x.pmcd.io/api/v1/health
+                        alt-status-codes: [401]
                       - title: Sonarr
                         url: https://sonarr.x.pmcd.io
                         alt-status-codes: [401]

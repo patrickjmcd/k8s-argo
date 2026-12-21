@@ -7,6 +7,13 @@ kind: HTTPRoute
 metadata:
   name: silo-httproute
   namespace: media
+  annotations:
+    glance.pmcd.io/monitor: "true"
+    glance.pmcd.io/monitor-title: "Silo"
+    glance.pmcd.io/monitor-hostname: "silo.x.pmcd.io"
+    # Retained v1 probe (the rest of /api/v1 answers 410): checks the server,
+    # not just the static web app on /.
+    glance.pmcd.io/monitor-path: "/api/v1/health"
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io

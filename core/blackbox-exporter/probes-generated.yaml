@@ -34,6 +34,7 @@ spec:
         - https://sabnzbd.x.pmcd.io
         - https://search.x.pmcd.io
         - https://shelfmark.x.pmcd.io
+        - https://silo.x.pmcd.io/api/v1/health
         - https://sonarr.x.pmcd.io
         - https://sportarr.x.pmcd.io
         - https://subwave.x.pmcd.io
