@@ -1,0 +1,19 @@
+# Public wildcard for the LAN-only JetKVM names, like the hand-made
+# *.x.pmcd.io record: it resolves on any DNS server (work VPN, Tailscale)
+# but the target is Traefik's private address. Not proxied: Cloudflare can't
+# reach 192.168.8.200. external-dns is upsert-only, so deleting this does not
+# remove the record from Cloudflare.
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: remote-wildcard
+  namespace: jetkvm
+spec:
+  endpoints:
+    - dnsName: "*.remote.pmcd.io"
+      recordType: A
+      targets:
+        - 192.168.8.200
+      providerSpecific:
+        - name: external-dns.alpha.kubernetes.io/cloudflare-proxied
+          value: "false"

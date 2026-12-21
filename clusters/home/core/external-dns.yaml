@@ -43,6 +43,9 @@ spec:
             key: CF_API_TOKEN
     sources:
       - gateway-httproute
+      # DNSEndpoint resources, for records no public route implies (e.g.
+      # *.remote.pmcd.io in apps/jetkvm). Each sets cloudflare-proxied itself.
+      - crd
     # Only routes on the public Gateway get DNS; *.x.pmcd.io routes on
     # traefik-gateway are ignored.
     extraArgs:
