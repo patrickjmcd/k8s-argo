@@ -1,0 +1,17 @@
+# Public A record for the Proxmox host, so it resolves off the home DNS (work
+# VPN, Tailscale). Proxmox serves its own Let's Encrypt cert on :8006 via
+# its built-in ACME client. Keep in step with the Pi-holes and UniFi.
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: pve
+  namespace: prometheus
+spec:
+  endpoints:
+    - dnsName: pve.default.pmcd.io
+      recordType: A
+      targets:
+        - 192.168.1.12
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"
