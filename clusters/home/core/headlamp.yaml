@@ -77,12 +77,10 @@ spec:
       #                    kind: Service
       #                    namespace: kube-system
       #                    port: 80
-    volumes:
-      - name: headlamp-config
-        emptyDir: {}
-    volumeMounts:
-      - name: headlamp-config
-        mountPath: /home/headlamp/.config/Headlamp
+    # No config volume of our own: since chart 0.47 the root filesystem is
+    # read-only and the chart mounts a writable emptyDir at /tmp, with
+    # XDG_CONFIG_HOME=/tmp/.config. Our old emptyDir at
+    # /home/headlamp/.config/Headlamp now fails the chart's path check.
     extraManifests:
       - |
         apiVersion: gateway.networking.k8s.io/v1
