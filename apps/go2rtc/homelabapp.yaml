@@ -46,11 +46,6 @@ spec:
           static_dir: "/tmp/static"
         rtsp:
           listen: ":8554"
-        # go2rtc's default ffmpeg RTSP input plus -tls_verify 0: the ffmpeg
-        # 9.1 in go2rtc 1.11.0 rejects Protect's self-signed RTSPS cert
-        # ("certificate verify failed"), which broke all six cameras.
-        ffmpeg:
-          rtsp: "-fflags nobuffer -flags low_delay -timeout 5000000 -user_agent go2rtc/ffmpeg -rtsp_flags prefer_tcp -tls_verify 0 -i {input}"
         webrtc:
           listen: ":8555"
   command:
