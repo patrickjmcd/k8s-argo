@@ -42,8 +42,10 @@ metadata:
   name: unifi-cert
   namespace: cron
 spec:
-  # One-off first run (today 09:55); goes back to "37 4 * * *" after it.
-  schedule: "55 9 22 12 *"
+  # Daily; a no-op unless cert-manager renewed the certificate. First run
+  # 2026-12-22: 443 and Protect's RTSPS (7441) both serve it after the
+  # unifi-core restart, no Protect restart needed.
+  schedule: "37 4 * * *"
   timeZone: America/Chicago
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
