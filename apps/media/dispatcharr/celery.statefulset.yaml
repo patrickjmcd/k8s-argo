@@ -105,6 +105,11 @@ spec:
               value: "1"
             - name: USE_LEGACY_NUMPY
               value: "true"
+            # Keep Python from writing root-owned __pycache__ dirs into the
+            # plugins on /data, which would block plugin updates if Dispatcharr
+            # ever runs as a non-root user.
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
             - name: POSTGRES_HOST
               value: "shared-postgres-rw.postgres.svc.cluster.local"
           envFrom:
