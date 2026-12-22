@@ -126,6 +126,10 @@ spec:
         - name: transcode
           emptyDir:
             sizeLimit: 20Gi
+        # Silo's download.artifact_max_bytes (admin settings, stored in its
+        # database, not here) is set to 8 GiB to stay under this limit. With
+        # it at 0 (unlimited) the cache outgrew 10Gi and the kubelet evicted
+        # the pod. Change the two together.
         - name: download-artifacts
           emptyDir:
             sizeLimit: 10Gi
