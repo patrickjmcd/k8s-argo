@@ -27,14 +27,16 @@ spec:
   issuerRef:
     name: letsencrypt-prod
     kind: ClusterIssuer
----
-apiVersion: onepassword.com/v1
-kind: OnePasswordItem
-metadata:
-  name: unifi-cert-1pw
-  namespace: cron
-spec:
-  itemPath: "vaults/Kubernetes/items/unifi-cert"
+# The OnePasswordItem below stays commented out until the 1Password item
+# exists: a missing item fails the cronjobs Kustomization's health check.
+# ---
+# apiVersion: onepassword.com/v1
+# kind: OnePasswordItem
+# metadata:
+#   name: unifi-cert-1pw
+#   namespace: cron
+# spec:
+#   itemPath: "vaults/Kubernetes/items/unifi-cert"
 ---
 apiVersion: batch/v1
 kind: CronJob
