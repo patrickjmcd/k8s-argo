@@ -1,0 +1,105 @@
+# Let's Encrypt certificate for the UDM Pro console (unifi.default.pmcd.io,
+# 192.168.1.1). cert-manager issues and renews it; a daily Job pushes it to
+# the UDM over SSH and restarts unifi-core when it changed (unifi-cert.sh).
+# Same idea as https://github.com/lfprocks/homelab/pull/337: nothing is
+# installed on the UDM, so firmware updates can't break the renewal.
+#
+# Needs the 1Password item "unifi-cert" (vault Kubernetes), field
+# id_ed25519_b64: an SSH private key, base64-encoded on one line. Its public
+# key goes in the UDM's /root/.ssh/authorized_keys. A firmware update can
+# reset that file or the host key (pinned in unifi-cert.known_hosts); either
+# makes the Job fail rather than skip the check.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: unifi-cert
+  namespace: cron
+spec:
+  secretName: unifi-cert-tls
+  dnsNames:
+    - unifi.default.pmcd.io
+  privateKey:
+    # RSA for the widest client support on the UDM's nginx; a fresh key on
+    # each renewal.
+    algorithm: RSA
+    size: 2048
+    rotationPolicy: Always
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+---
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: unifi-cert-1pw
+  namespace: cron
+spec:
+  itemPath: "vaults/Kubernetes/items/unifi-cert"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: unifi-cert
+  namespace: cron
+spec:
+  schedule: "37 4 * * *"
+  # Suspended until the 1Password item and the UDM's authorized_keys are set
+  # up; unsuspend in git once they are.
+  suspend: true
+  timeZone: America/Chicago
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: push
+              image: alpine:3.25
+              command: ["sh", "/scripts/unifi-cert.sh"]
+              env:
+                - name: UDM_HOST
+                  value: 192.168.1.1
+                - name: UDM_NAME
+                  value: unifi.default.pmcd.io
+              resources:
+                requests: {cpu: 10m, memory: 32Mi}
+                limits: {memory: 128Mi}
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts, readOnly: true}
+                - {name: known-hosts, mountPath: /etc/unifi-cert, readOnly: true}
+                - {name: cert, mountPath: /cert, readOnly: true}
+                - {name: ssh, mountPath: /ssh, readOnly: true}
+          volumes:
+            - name: scripts
+              configMap: {name: unifi-cert}
+            - name: known-hosts
+              configMap:
+                name: unifi-cert
+                items: [{key: unifi-cert.known_hosts, path: known_hosts}]
+            - name: cert
+              secret: {secretName: unifi-cert-tls}
+            - name: ssh
+              secret: {secretName: unifi-cert-1pw}
+---
+# Public A record so the name resolves off the home DNS too (work VPN,
+# Tailscale); the target is private. Keep in step with the Pi-holes and
+# UniFi, like pve.default.pmcd.io (apps/pve-exporter/dnsendpoint.yaml).
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: unifi
+  namespace: cron
+spec:
+  endpoints:
+    - dnsName: unifi.default.pmcd.io
+      recordType: A
+      targets:
+        - 192.168.1.1
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"

@@ -4,6 +4,7 @@ resources:
   - lake-info.cronjob.yaml
   - github-backup.cronjob.yaml
   - renovate-digest.cronjob.yaml
+  - unifi-cert.cronjob.yaml
   - namespace.yaml
   - 1password.secret.yaml
 configMapGenerator:
@@ -16,5 +17,10 @@ configMapGenerator:
     files:
       - renovate-digest.py
       - renovate-digest-requirements.txt
+  - name: unifi-cert
+    namespace: cron
+    files:
+      - unifi-cert.sh
+      - unifi-cert.known_hosts
 generatorOptions:
   disableNameSuffixHash: true
