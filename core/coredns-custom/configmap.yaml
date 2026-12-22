@@ -20,3 +20,15 @@ data:
             authority "{{ .Zone }} 300 IN SOA ns.{{ .Zone }} hostmaster.{{ .Zone }} 1 3600 600 86400 300"
         }
     }
+  # Exception to the block above: the UDM Pro's console name, so pods can
+  # reach it by the name on its Let's Encrypt cert (cronjobs/unifi-cert);
+  # go2rtc's Protect RTSPS streams verify it. CoreDNS uses the most specific
+  # zone, so the rest of default.pmcd.io still gets NXDOMAIN. Keep the IP in
+  # step with the Pi-hole and Cloudflare records.
+  udm.server: |
+    unifi.default.pmcd.io:53 {
+        errors
+        hosts {
+            192.168.1.1 unifi.default.pmcd.io
+        }
+    }
