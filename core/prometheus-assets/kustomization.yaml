@@ -15,6 +15,7 @@ resources:
   - prometheus-usb-pv.yaml
   - homelab-storage-rules.yaml
   - nut-ups-rules.yaml
+  - unas-rules.yaml
   - adsb-rules.yaml
   - recyclarr-rules.yaml
   - sonos-rules.yaml

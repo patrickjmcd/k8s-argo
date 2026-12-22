@@ -1,0 +1,68 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: unas
+  namespace: prometheus
+  labels:
+    release: kube-prometheus-stack   # required: prometheus ruleSelector matches this
+spec:
+  groups:
+    - name: unas
+      rules:
+        # UNAS Pro (192.168.1.253) storage, from unpoller's [unas] plugin
+        # (apps/unpoller/up.conf). Health comes as labels (pool status, disk
+        # state), not 0/1 gauges; these rules use the numeric series until
+        # the real label values have been seen.
+        - alert: UNASVolumeDegraded
+          expr: >-
+            unpoller_unas_raid_group_current_protection
+              < unpoller_unas_raid_group_expected_protection
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "UNAS pool {{ $labels.pool_id }} has lost redundancy"
+            description: >-
+              RAID group {{ $labels.raid_group_id }} ({{ $labels.config_level }})
+              on {{ $labels.name }} is at {{ $labels.current_level }}: another
+              disk failure may lose data. Rebuild progress:
+              unpoller_unas_raid_group_progress_percent.
+
+        - alert: UNASDriveFailing
+          expr: >-
+            unpoller_unas_disk_uncorrectable_sectors > 0
+              or delta(unpoller_unas_disk_bad_sectors[1h]) > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "UNAS disk in slot {{ $labels.slot_id }} is failing"
+            description: >-
+              {{ $labels.model }} ({{ $labels.serial }}) on {{ $labels.name }} has
+              uncorrectable sectors or a growing bad-sector count
+              (state={{ $labels.state }}). Plan a replacement.
+
+        - alert: UNASDriveHot
+          expr: unpoller_unas_disk_temperature_celsius > 55
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "UNAS disk in slot {{ $labels.slot_id }} is at {{ $value }}°C"
+            description: >-
+              {{ $labels.model }} ({{ $labels.serial }}) on {{ $labels.name }} has
+              been above 55°C for 10 minutes.
+
+        - alert: UNASExporterDown
+          expr: >-
+            up{job="unpoller"} == 0
+              or absent(unpoller_unas_device_present)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No UNAS storage metrics"
+            description: >-
+              unpoller is down or cannot log in to the UNAS
+              (kubectl -n default logs deploy/unpoller | grep -i unas), so
+              UNAS volume and disk alerts cannot fire.

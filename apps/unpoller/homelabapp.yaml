@@ -23,6 +23,9 @@ spec:
     enabled: false
   serviceMonitor:
     enabled: true
+  # Passwords and the UNAS username (UP_* env vars, see up.conf).
+  onePassword:
+    enabled: true
   extraVolumes:
   - name: config-volume
     configMap: unpoller-config
