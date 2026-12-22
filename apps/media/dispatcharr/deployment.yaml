@@ -6,6 +6,8 @@ metadata:
     app.kubernetes.io/name: dispatcharr
   name: dispatcharr
 spec:
+  # Set explicitly so a manual scale to 0 doesn't survive a Flux apply.
+  replicas: 1
   selector:
     matchLabels:
       app.kubernetes.io/instance: dispatcharr
