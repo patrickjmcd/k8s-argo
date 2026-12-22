@@ -10,6 +10,10 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
+  # Helm waits for the DaemonSet to finish rolling. One node at a time across
+  # all 10 took just over the 5m default on the 1.20.6 upgrade, so the release
+  # was marked failed though every agent had updated.
+  timeout: 15m
   releaseName: cilium
   targetNamespace: kube-system
   storageNamespace: kube-system
