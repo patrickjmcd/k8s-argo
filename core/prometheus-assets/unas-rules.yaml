@@ -10,27 +10,40 @@ spec:
     - name: unas
       rules:
         # UNAS Pro (192.168.1.253) storage, from unpoller's [unas] plugin
-        # (apps/unpoller/up.conf). Health comes as labels (pool status, disk
-        # state), not 0/1 gauges; these rules use the numeric series until
-        # the real label values have been seen.
+        # (apps/unpoller/up.conf). Health comes as labels, not 0/1 gauges.
+        # Values seen (Dec 2026): pool status fullyOperational (HDD RAID5
+        # pool) and noDataProtectionYet (the one-SSD pool, which has never
+        # had redundancy, so a missing parity disk there is not "degraded");
+        # disk state optimal, or empty for an empty bay.
         - alert: UNASVolumeDegraded
           expr: >-
-            unpoller_unas_raid_group_current_protection
-              < unpoller_unas_raid_group_expected_protection
+            (
+              unpoller_unas_raid_group_current_protection
+                < unpoller_unas_raid_group_expected_protection
+            )
+              unless on (source, pool_id)
+                unpoller_unas_pool_capacity_bytes{status="noDataProtectionYet"}
+            or on (source, pool_id)
+              unpoller_unas_pool_capacity_bytes{status!~"fullyOperational|noDataProtectionYet"}
           for: 5m
           labels:
             severity: critical
           annotations:
-            summary: "UNAS pool {{ $labels.pool_id }} has lost redundancy"
+            summary: "UNAS pool {{ $labels.pool_id }} is degraded"
             description: >-
-              RAID group {{ $labels.raid_group_id }} ({{ $labels.config_level }})
-              on {{ $labels.name }} is at {{ $labels.current_level }}: another
-              disk failure may lose data. Rebuild progress:
+              A storage pool on {{ $labels.name }} has lost redundancy or left
+              fullyOperational (status={{ $labels.status }},
+              level={{ $labels.current_level }} of {{ $labels.config_level }}).
+              Another disk failure may lose data. Rebuild progress:
               unpoller_unas_raid_group_progress_percent.
 
+        # Fires on a disk leaving "optimal" or on new sector errors. Errors a
+        # disk already has are UNASDriveSectorErrors (warning) instead, so a
+        # stable old count doesn't page forever.
         - alert: UNASDriveFailing
           expr: >-
-            unpoller_unas_disk_uncorrectable_sectors > 0
+            unpoller_unas_disk_size_bytes{state!~"optimal|empty"}
+              or delta(unpoller_unas_disk_uncorrectable_sectors[1h]) > 0
               or delta(unpoller_unas_disk_bad_sectors[1h]) > 0
           for: 5m
           labels:
@@ -38,9 +51,23 @@ spec:
           annotations:
             summary: "UNAS disk in slot {{ $labels.slot_id }} is failing"
             description: >-
-              {{ $labels.model }} ({{ $labels.serial }}) on {{ $labels.name }} has
-              uncorrectable sectors or a growing bad-sector count
-              (state={{ $labels.state }}). Plan a replacement.
+              {{ $labels.model }} ({{ $labels.serial }}) on {{ $labels.name }} is
+              in state {{ $labels.state }} or has new bad or uncorrectable
+              sectors in the last hour. Plan a replacement.
+
+        - alert: UNASDriveSectorErrors
+          expr: >-
+            unpoller_unas_disk_uncorrectable_sectors > 0
+              or unpoller_unas_disk_bad_sectors > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "UNAS disk in slot {{ $labels.slot_id }} has sector errors"
+            description: >-
+              {{ $labels.model }} ({{ $labels.serial }}) on {{ $labels.name }}
+              reports {{ $value }} bad or uncorrectable sectors. Watch for
+              growth (UNASDriveFailing) and keep backups current.
 
         - alert: UNASDriveHot
           expr: unpoller_unas_disk_temperature_celsius > 55
