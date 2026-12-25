@@ -18,7 +18,7 @@ metadata:
   name: koito
   namespace: media
 spec:
-  image: gabehf/koito:v0.3.2
+  image: gabehf/koito:v0.3.3
   port: 80
   containerPort: 4110
   env:
