@@ -57,8 +57,9 @@
   ],
   "packageRules": [
     {
-      "description": "Silo (apps/media/silo) tags builds build-N, several a day, and is pre-1.0. Treat the build number as a version so Renovate can see newer builds, but batch them into one weekly PR for review (each build can carry one-way DB migrations).",
+      "description": "Silo (apps/media/silo) tags builds build-N, several a day, and is pre-1.0. Treat the build number as a version so Renovate can see newer builds, but batch them into one weekly PR for review (each build can carry one-way DB migrations). groupName keeps the branch name fixed: without it the build number is in the branch name, so a newer build outside the schedule autoclosed the open PR with no replacement (#88, Dec 2026).",
       "matchPackageNames": ["ghcr.io/silo-server/silo-server"],
+      "groupName": "Silo",
       "versioning": "regex:^build-(?<major>\\d+)$",
       "schedule": ["before 6am on monday"],
       "automerge": false
