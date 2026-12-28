@@ -57,7 +57,10 @@ spec:
                   echo ""
 
                   mkdir -p "$PGDATA"
-                  initdb -D "$PGDATA" -U postgres -A trust --auth-host=trust
+                  # UTF8 with C collation, like shared-postgres. Without -E the
+                  # image's C locale gives SQL_ASCII, and restores of databases with
+                  # non-ASCII SQL (Silo's chr(768) in fold_search_diacritics) fail.
+                  initdb -D "$PGDATA" -U postgres -A trust --auth-host=trust -E UTF8 --locale=C
                   # Socket in /tmp: the CNPG image's /var/run/postgresql isn't writable
                   # by uid 26. Everything below connects over TCP (-h localhost).
                   pg_ctl -D "$PGDATA" -o "-k /tmp" start -w -l /tmp/pg.log || {
