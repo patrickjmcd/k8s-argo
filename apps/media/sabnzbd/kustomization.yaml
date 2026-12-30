@@ -18,4 +18,4 @@ generatorOptions:
 images:
   - name: sabnzbd
     newName: linuxserver/sabnzbd
-    newTag: 5.2.0
+    newTag: 5.2.1
